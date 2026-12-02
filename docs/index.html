@@ -17,7 +17,7 @@
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth;overflow-x:clip}
+html{scroll-behavior:smooth}
 body{background:var(--bg);color:var(--fg);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 a{color:inherit;text-decoration:none}
 .wrap{width:min(1080px,92vw);margin:0 auto}
@@ -36,57 +36,32 @@ nav .wrap{display:flex;align-items:center;justify-content:space-between;height:6
 .lang{border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13px;background:none;color:var(--fg);cursor:pointer}
 .lang:hover{border-color:var(--sun)}
 @media(max-width:640px){.links .hide-s{display:none}}
-/* barre de progression + fond mobile */
-#sp{position:fixed;top:0;left:0;height:3px;width:0;z-index:60;background:linear-gradient(90deg,var(--sun),var(--lagoon))}
-.bg{transform:translateY(calc(var(--sy,0)*-.25px))}
-/* île interactive, fixe sous la barre */
-.island{position:fixed;left:50%;top:74px;transform:translateX(-50%);z-index:40;background:#000;color:#fff;overflow:hidden;
-  width:124px;height:32px;border-radius:16px;box-shadow:0 0 0 .5px rgba(255,255,255,.12),0 22px 60px rgba(0,0,0,.6);
-  transition:width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease),box-shadow .4s;text-align:left;max-width:94vw}
-.island:hover{box-shadow:0 0 0 .5px rgba(255,255,255,.22),0 26px 70px rgba(247,156,89,.22)}
-.island .scene{position:absolute;inset:0;padding:14px 16px;opacity:0;transform:scale(.95);transition:opacity .3s,transform .5s var(--ease);pointer-events:none;display:flex;align-items:center;gap:12px}
-.island .scene.on{opacity:1;transform:none;transition-delay:.16s;pointer-events:auto}
-.scene.col{flex-direction:column;align-items:stretch;justify-content:center;gap:0}
-.row{display:flex;align-items:center;gap:12px}
-.cover{width:54px;height:54px;border-radius:12px;flex:none;background:linear-gradient(135deg,var(--c1,#f79c59),var(--c2,#c2456b) 60%,var(--c3,#3b2a7a));transition:background .4s}
+/* hero */
+.hero{padding:70px 0 40px;text-align:center}
+.stage{height:210px;position:relative}
+.island{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#000;color:#fff;overflow:hidden;
+  width:124px;height:32px;border-radius:16px;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 22px 60px rgba(0,0,0,.55);
+  transition:width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease);text-align:left}
+.island .scene{position:absolute;inset:0;padding:14px 16px;opacity:0;transform:scale(.96);transition:opacity .35s,transform .5s var(--ease);pointer-events:none;display:flex;align-items:center;gap:12px}
+.island .scene.on{opacity:1;transform:none;transition-delay:.18s}
+.cover{width:54px;height:54px;border-radius:12px;flex:none;background:linear-gradient(135deg,var(--sun),#c2456b 60%,#3b2a7a)}
 .meta{min-width:0;flex:1}
 .t1{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .t2{font-size:12.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:6px;border-radius:3px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden;cursor:pointer}
-.bar i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
-.times{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.5);margin-top:4px;font-variant-numeric:tabular-nums}
-.ctrl{display:flex;justify-content:center;align-items:center;gap:10px;margin-top:6px}
-.ctrl button,.iconbtn{width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.1);color:#fff;display:grid;place-items:center;cursor:pointer;transition:transform .15s,background .2s}
-.ctrl button:hover,.iconbtn:hover{background:rgba(255,255,255,.2)}
-.ctrl button:active{transform:scale(.9)}
-.ctrl .pp{width:44px;height:44px;background:#fff;color:#000}
-.ctrl .pp:hover{background:#fff;transform:scale(1.06)}
-.ctrl svg{width:18px;height:18px;fill:currentColor}
+.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:9px;overflow:hidden}
+.bar i{display:block;height:100%;width:38%;background:#fff;border-radius:2px;animation:prog 6s linear infinite}
+@keyframes prog{from{width:12%}to{width:92%}}
+.times{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.5);margin-top:4px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none}
 .pulse{animation:pulse 1.2s ease-in-out infinite}
 @keyframes pulse{50%{transform:scale(1.35);opacity:.6}}
 .btn-row{display:flex;gap:8px;margin-top:10px}
-.pill{border:0;font:inherit;border-radius:999px;padding:7px 18px;font-size:13px;font-weight:600;cursor:pointer;transition:transform .15s,filter .2s}
-.pill:hover{filter:brightness(1.15);transform:translateY(-1px)}
-.pill:active{transform:scale(.95)}
-.ok{background:#30d158;color:#04210d}.no{background:rgba(255,255,255,.16);color:#fff}
-.mini{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;opacity:0;transition:opacity .3s;cursor:pointer}
+.pill{border-radius:999px;padding:6px 16px;font-size:13px;font-weight:600}
+.ok{background:#30d158;color:#04210d}.no{background:rgba(255,255,255,.14)}
+.mini{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;opacity:0;transition:opacity .3s}
 .island.compact .mini{opacity:1}
-.tools{display:flex;gap:10px;margin:0 auto}
-.tools .tb{background:rgba(255,255,255,.1);cursor:pointer;border:0;transition:transform .15s,background .2s}
-.tools .tb:hover{transform:translateY(-3px);background:rgba(255,255,255,.18)}
-.big-ic{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;flex:none;font-size:18px;font-weight:700}
-.hero{padding:70px 0 20px;text-align:center}
-.stage{height:230px}
-.hero .in-hero{transform:translateY(calc(var(--sy,0)*.18px));opacity:calc(1 - var(--sy,0)/650);will-change:transform,opacity}
-.chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:34px}
-.chip{border:1px solid var(--line);background:var(--card);color:var(--fg2);border-radius:999px;padding:8px 16px;font:inherit;font-size:13.5px;cursor:pointer;transition:all .2s}
-.chip:hover{color:var(--fg);border-color:rgba(247,156,89,.6)}
-.chip.on{background:linear-gradient(95deg,var(--sun),var(--sun2));color:#2a1405;border-color:transparent;font-weight:600}
-.hint{font-size:13px;color:var(--fg3);margin-top:12px}
-.hero h1{font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-1.5px;margin-top:6px}
-.grad{background:linear-gradient(95deg,var(--sun2),var(--sun) 40%,var(--lagoon));-webkit-background-clip:text;background-clip:text;color:transparent;background-size:200% 100%;animation:shine 7s ease-in-out infinite alternate}
-@keyframes shine{to{background-position:100% 0}}
+.hero h1{font-size:clamp(38px,6.4vw,68px);line-height:1.04;letter-spacing:-1.5px;margin-top:14px}
+.grad{background:linear-gradient(95deg,var(--sun2),var(--sun) 40%,var(--lagoon));-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p.lead{font-size:clamp(16px,2.1vw,20px);color:var(--fg2);max-width:640px;margin:20px auto 0}
 .cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:30px}
 .btn{display:inline-flex;align-items:center;gap:8px;padding:13px 24px;border-radius:999px;font-weight:600;font-size:15px;transition:transform .2s,box-shadow .2s}
@@ -133,17 +108,9 @@ pre b{color:var(--sun2);font-weight:400}
 footer{margin-top:90px;border-top:1px solid var(--line);padding:34px 0 50px;color:var(--fg3);font-size:13.5px}
 footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:center}
 footer a{color:var(--fg2)}footer a:hover{color:var(--sun2)}
-.reveal{opacity:0;transform:translateY(34px) scale(.98);filter:blur(6px);transition:opacity .9s var(--ease),transform .9s var(--ease),filter .9s var(--ease);transition-delay:calc(var(--i,0)*90ms)}
-.reveal.l{transform:translateX(-50px)}.reveal.r{transform:translateX(50px) scale(.97)}
-.reveal.in{opacity:1;transform:none;filter:none}
-.demo .static{transition:transform .25s ease-out;will-change:transform}
-.swatches{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
-.sw{width:26px;height:26px;border-radius:50%;border:2px solid rgba(255,255,255,.25);cursor:pointer;background:var(--c);transition:transform .15s}
-.sw:hover{transform:scale(1.2)}
-.sw.auto{background:none;font-size:11px;color:var(--fg2);width:auto;border-radius:999px;padding:0 10px}
-.tb svg{stroke:var(--tool,#f79c59)!important}
-.hint2{font-size:12.5px;color:var(--fg3);text-align:center;margin-top:12px}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none;filter:none}}
+.reveal{opacity:0;transform:translateY(22px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.reveal.in{opacity:1;transform:none}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
 </style>
 </head>
 <body>
@@ -159,87 +126,42 @@ footer a{color:var(--fg2)}footer a:hover{color:var(--sun2)}
   </div>
 </div></nav>
 
-<div id="sp"></div>
-<div class="island compact" id="island" role="application" aria-label="Démo interactive de l'île Lagon">
-  <div class="mini" id="mini"><span class="dot" style="background:var(--sun)"></span><span class="dot pulse" style="background:var(--lagoon)"></span></div>
-
-  <div class="scene col" data-s="music">
-    <div class="row"><div class="cover" id="cover"></div>
-      <div class="meta"><div class="t1" id="mt">Joie de filles</div><div class="t2" id="ma">Spotify</div></div></div>
-    <div class="bar" id="mbar"><i id="mfill"></i></div>
-    <div class="times"><span id="mpos">0:00</span><span id="mdur">2:16</span></div>
-    <div class="ctrl">
-      <button id="prev" aria-label="Précédent"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-      <button class="pp" id="pp" aria-label="Lecture / pause"><svg viewBox="0 0 24 24" id="ppi"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
-      <button id="next" aria-label="Suivant"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
-    </div>
-  </div>
-
-  <div class="scene" data-s="claude">
-    <span class="dot pulse" style="background:var(--sun);width:14px;height:14px"></span>
-    <div class="meta"><div class="t1" data-fr="Claude travaille…" data-en="Claude is working…">Claude travaille…</div><div class="t2">Lagon · my-project</div></div>
-  </div>
-
-  <div class="scene col" data-s="perm">
-    <div class="t1" data-fr="Claude demande l'autorisation" data-en="Claude needs your permission">Claude demande l'autorisation</div>
-    <div class="t2" style="font-family:Consolas,monospace">npm install --save lagon-ui</div>
-    <div class="btn-row"><button class="pill ok" data-perm="1" data-fr="Accepter" data-en="Allow">Accepter</button><button class="pill no" data-perm="0" data-fr="Refuser" data-en="Deny">Refuser</button></div>
-  </div>
-
-  <div class="scene" data-s="allowed">
-    <span class="big-ic" style="background:#30d158;color:#04210d">✓</span>
-    <div class="meta"><div class="t1" data-fr="Autorisé" data-en="Allowed">Autorisé</div><div class="t2" data-fr="Claude reprend son travail" data-en="Claude resumes its work">Claude reprend son travail</div></div>
-  </div>
-  <div class="scene" data-s="denied">
-    <span class="big-ic" style="background:#ff453a;color:#fff">✕</span>
-    <div class="meta"><div class="t1" data-fr="Refusé" data-en="Denied">Refusé</div><div class="t2" data-fr="Claude a été arrêté" data-en="Claude was stopped">Claude a été arrêté</div></div>
-  </div>
-  <div class="scene" data-s="done">
-    <span class="big-ic" style="background:var(--lagoon);color:#04201d">✓</span>
-    <div class="meta"><div class="t1" data-fr="Claude a terminé" data-en="Claude is done">Claude a terminé</div><div class="t2">Lagon · my-project</div></div>
-  </div>
-
-  <div class="scene" data-s="code">
-    <div class="meta"><div class="t2" data-fr="Code de vérification · Gmail" data-en="Verification code · Gmail">Code de vérification · Gmail</div><div class="code" style="font-variant-numeric:tabular-nums;letter-spacing:6px;font-size:28px;font-weight:700">482 913</div></div>
-    <button class="pill ok" id="copy" data-fr="Copier" data-en="Copy">Copier</button>
-  </div>
-
-  <div class="scene" data-s="tools">
-    <div class="tools">
-      <button class="tb" aria-label="Accueil"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M4 11l8-7 8 7v9H4z"/></svg></button>
-      <button class="tb" aria-label="Mail"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></button>
-      <button class="tb" aria-label="Code"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></button>
-      <button class="tb" aria-label="Jeux"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></button>
-      <button class="tb" aria-label="Web"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:20px;height:20px"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></button>
-    </div>
-  </div>
-
-  <div class="scene" data-s="notif">
-    <span class="big-ic" style="background:linear-gradient(135deg,#5b8cff,#8b5bff);color:#fff">L</span>
-    <div class="meta"><div class="t1" data-fr="Léa" data-en="Léa">Léa</div><div class="t2" data-fr="On se retrouve à 18h ?" data-en="Meet at 6pm?">On se retrouve à 18h ?</div></div>
-  </div>
-</div>
-
 <header class="hero" id="top"><div class="wrap">
-  <div class="stage" aria-hidden="true"></div>
-  <div class="in-hero">
+  <div class="stage" aria-hidden="true">
+    <div class="island compact" id="island">
+      <div class="mini"><span class="dot" style="background:var(--sun)"></span><span class="dot pulse" style="background:var(--lagoon)"></span></div>
+
+      <div class="scene" data-s="music">
+        <div class="cover"></div>
+        <div class="meta"><div class="t1">Joie de filles</div><div class="t2">Spotify</div>
+          <div class="bar"><i></i></div><div class="times"><span>0:42</span><span>2:16</span></div></div>
+      </div>
+
+      <div class="scene" data-s="claude">
+        <span class="dot pulse" style="background:var(--sun);width:14px;height:14px"></span>
+        <div class="meta"><div class="t1" data-fr="Claude travaille…" data-en="Claude is working…">Claude travaille…</div><div class="t2">Lagon · my-project</div></div>
+      </div>
+
+      <div class="scene" data-s="perm" style="flex-direction:column;align-items:stretch;gap:0;justify-content:center">
+        <div class="t1" data-fr="Claude demande l'autorisation" data-en="Claude needs your permission">Claude demande l'autorisation</div>
+        <div class="t2" style="font-family:Consolas,monospace">npm install --save lagon-ui</div>
+        <div class="btn-row"><span class="pill ok" data-fr="Accepter" data-en="Allow">Accepter</span><span class="pill no" data-fr="Refuser" data-en="Deny">Refuser</span></div>
+      </div>
+
+      <div class="scene" data-s="code">
+        <div class="meta"><div class="t2" data-fr="Code de vérification · Gmail" data-en="Verification code · Gmail">Code de vérification · Gmail</div><div class="code">482 913</div></div>
+        <span class="pill ok" style="font-size:12px" data-fr="Copié" data-en="Copied">Copié</span>
+      </div>
+    </div>
+  </div>
+
   <h1><span data-fr="Une île vivante" data-en="A living island">Une île vivante</span><br><span class="grad" data-fr="sur ton écran Windows" data-en="on your Windows screen">sur ton écran Windows</span></h1>
   <p class="lead" data-fr="Lagon affiche en haut de l'écran ce qui compte : ta musique, l'état de Claude Code, tes codes de vérification et tes notifications. Discret, fluide, personnalisable." data-en="Lagon shows what matters at the top of your screen: your music, Claude Code's status, your verification codes and notifications. Discreet, fluid, customizable.">Lagon affiche en haut de l'écran ce qui compte : ta musique, l'état de Claude Code, tes codes de vérification et tes notifications. Discret, fluide, personnalisable.</p>
-  <div class="chips" role="tablist" aria-label="Scènes de démo">
-    <button class="chip" data-go="music" data-fr="Musique" data-en="Music">Musique</button>
-    <button class="chip" data-go="claude" data-fr="Claude Code" data-en="Claude Code">Claude Code</button>
-    <button class="chip" data-go="perm" data-fr="Autorisation" data-en="Permission">Autorisation</button>
-    <button class="chip" data-go="code" data-fr="Code Gmail" data-en="Gmail code">Code Gmail</button>
-    <button class="chip" data-go="tools" data-fr="Boutons" data-en="Buttons">Boutons</button>
-    <button class="chip" data-go="notif" data-fr="Notification" data-en="Notification">Notification</button>
-  </div>
-  <p class="hint" data-fr="👆 L'île est cliquable : essaie les boutons, ou fais défiler la page." data-en="👆 The island is clickable: try the buttons, or scroll the page.">👆 L'île est cliquable : essaie les boutons, ou fais défiler la page.</p>
   <div class="cta">
     <a class="btn main" href="#installer" data-fr="Installer Lagon" data-en="Install Lagon">Installer Lagon</a>
     <a class="btn sec" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener" data-fr="Voir le code" data-en="View the code">Voir le code</a>
   </div>
   <p class="sub" data-fr="Windows 10 / 11 · Open source (MIT) · Fait avec Rust + Tauri" data-en="Windows 10 / 11 · Open source (MIT) · Built with Rust + Tauri">Windows 10 / 11 · Open source (MIT) · Fait avec Rust + Tauri</p>
-  </div>
 </div></header>
 
 <main>
@@ -247,8 +169,8 @@ footer a{color:var(--fg2)}footer a:hover{color:var(--sun2)}
   <h2 class="reveal" data-fr="Tout ce qu'il te faut, au bon endroit" data-en="Everything you need, in the right place">Tout ce qu'il te faut, au bon endroit</h2>
   <p class="intro reveal" data-fr="L'île reste petite quand il ne se passe rien, et s'ouvre quand tu en as besoin." data-en="The island stays small when nothing happens, and opens up when you need it.">L'île reste petite quand il ne se passe rien, et s'ouvre quand tu en as besoin.</p>
 
-  <div class="feature" data-scene="perm">
-    <div class="txt reveal l">
+  <div class="feature reveal">
+    <div class="txt">
       <h3 data-fr="Claude Code, sans quitter ton travail" data-en="Claude Code, without leaving your work">Claude Code, sans quitter ton travail</h3>
       <p data-fr="Vois d'un coup d'œil si Claude travaille, attend ta réponse ou a terminé. Quand il demande une autorisation, tu acceptes ou refuses directement depuis l'île." data-en="See at a glance whether Claude is working, waiting for you, or done. When it asks for permission, allow or deny straight from the island.">Vois d'un coup d'œil si Claude travaille, attend ta réponse ou a terminé. Quand il demande une autorisation, tu acceptes ou refuses directement depuis l'île.</p>
       <ul>
@@ -256,55 +178,53 @@ footer a{color:var(--fg2)}footer a:hover{color:var(--sun2)}
         <li data-fr="Accepter / refuser sans retourner au terminal" data-en="Allow / deny without going back to the terminal">Accepter / refuser sans retourner au terminal</li>
       </ul>
     </div>
-    <div class="demo reveal r"><div class="static col">
+    <div class="demo"><div class="static col">
       <div class="t1" data-fr="Claude demande l'autorisation" data-en="Claude needs your permission">Claude demande l'autorisation</div>
       <div class="t2" style="font-family:Consolas,monospace;margin-top:2px">echo test &gt; autorisation-test.txt</div>
-      <div class="btn-row"><button class="pill ok" data-perm="1" data-fr="Accepter" data-en="Allow">Accepter</button><button class="pill no" data-perm="0" data-fr="Refuser" data-en="Deny">Refuser</button></div>
-    </div><p class="hint2" data-fr="Clique : l'île en haut réagit." data-en="Click: the island above reacts.">Clique : l'île en haut réagit.</p></div>
-  </div>
-
-  <div class="feature rev" data-scene="music">
-    <div class="txt reveal r">
-      <h3 data-fr="Ta musique, toujours sous la main" data-en="Your music, always at hand">Ta musique, toujours sous la main</h3>
-      <p data-fr="Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre." data-en="Title, cover art, a progress bar with elapsed and total time, and player controls. The “My music” button opens your favorite app: Spotify, Deezer, Apple Music or another.">Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre.</p>
-    </div>
-    <div class="demo reveal l"><div class="static">
-      <div class="cover"></div>
-      <div class="meta"><div class="t1">Joie de filles</div><div class="t2">Spotify</div>
-        <div class="bar"><i style="width:31%"></i></div><div class="times"><span>0:42</span><span>2:16</span></div></div>
+      <div class="btn-row"><span class="pill ok" data-fr="Accepter" data-en="Allow">Accepter</span><span class="pill no" data-fr="Refuser" data-en="Deny">Refuser</span></div>
     </div></div>
   </div>
 
-  <div class="feature" data-scene="tools">
-    <div class="txt reveal l">
+  <div class="feature rev reveal">
+    <div class="txt">
+      <h3 data-fr="Ta musique, toujours sous la main" data-en="Your music, always at hand">Ta musique, toujours sous la main</h3>
+      <p data-fr="Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre." data-en="Title, cover art, a progress bar with elapsed and total time, and player controls. The “My music” button opens your favorite app: Spotify, Deezer, Apple Music or another.">Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre.</p>
+    </div>
+    <div class="demo"><div class="static">
+      <div class="cover"></div>
+      <div class="meta"><div class="t1">Joie de filles</div><div class="t2">Spotify</div>
+        <div class="bar"><i></i></div><div class="times"><span>0:42</span><span>2:16</span></div></div>
+    </div></div>
+  </div>
+
+  <div class="feature reveal">
+    <div class="txt">
       <h3 data-fr="Tes boutons, tes couleurs" data-en="Your buttons, your colors">Tes boutons, tes couleurs</h3>
       <p data-fr="Ajoute jusqu'à 5 boutons pour ouvrir tes applications ou sites favoris. Choisis leur icône dans une banque dédiée, et donne-leur la couleur que tu veux pour qu'ils s'accordent." data-en="Add up to 5 buttons to open your favorite apps or sites. Pick their icon from a built-in library and give them any color so they match.">Ajoute jusqu'à 5 boutons pour ouvrir tes applications ou sites favoris. Choisis leur icône dans une banque dédiée, et donne-leur la couleur que tu veux pour qu'ils s'accordent.</p>
     </div>
-    <div class="demo reveal r"><div class="static col"><div class="toolbar">
+    <div class="demo"><div class="static col"><div class="toolbar">
       <div class="tb"><svg viewBox="0 0 24 24" stroke="#f79c59"><path d="M4 11l8-7 8 7v9H4z"/></svg></div>
       <div class="tb"><svg viewBox="0 0 24 24" stroke="#f79c59"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
       <div class="tb"><svg viewBox="0 0 24 24" stroke="#f79c59"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
       <div class="tb"><svg viewBox="0 0 24 24" stroke="#f79c59"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></div>
       <div class="tb"><svg viewBox="0 0 24 24" stroke="#f79c59"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
-    </div>
-    <div class="swatches" id="swatches"><button class="sw" style="--c:#f79c59" data-c="#f79c59" aria-label="Orange"></button><button class="sw" style="--c:#4fd1c5" data-c="#4fd1c5" aria-label="Turquoise"></button><button class="sw" style="--c:#ff6b9a" data-c="#ff6b9a" aria-label="Rose"></button><button class="sw" style="--c:#7aa2ff" data-c="#7aa2ff" aria-label="Bleu"></button><button class="sw" style="--c:#b8f35c" data-c="#b8f35c" aria-label="Vert"></button><button class="sw" style="--c:#ffffff" data-c="#ffffff" aria-label="Blanc"></button></div>
-    </div><p class="hint2" data-fr="Change la couleur des icônes." data-en="Change the icons' color.">Change la couleur des icônes.</p></div>
+    </div></div></div>
   </div>
 
   <div class="grid">
-    <div class="card reveal" style="--i:0" data-scene="notif"><div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/></svg></div><h3 data-fr="Notifications" data-en="Notifications">Notifications</h3><p data-fr="Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude." data-en="They show up normally in the island. A discreet mode in browsers keeps only music and Claude.">Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude.</p></div>
-    <div class="card reveal" style="--i:1" data-scene="code"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3 data-fr="Codes Gmail" data-en="Gmail codes">Codes Gmail</h3><p data-fr="Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés." data-en="Your verification codes pop up in the island, ready to copy. Your emails are never modified.">Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés.</p></div>
-    <div class="card reveal" style="--i:2" data-scene="idle"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h3 data-fr="Privé par conception" data-en="Private by design">Privé par conception</h3><p data-fr="Tout tourne sur ton PC. Pas de compte, pas de télémétrie. Mots de passe et jetons chiffrés par Windows." data-en="Everything runs on your PC. No account, no telemetry. Passwords and tokens are encrypted by Windows.">Tout tourne sur ton PC. Pas de compte, pas de télémétrie. Mots de passe et jetons chiffrés par Windows.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/></svg></div><h3 data-fr="Notifications" data-en="Notifications">Notifications</h3><p data-fr="Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude." data-en="They show up normally in the island. A discreet mode in browsers keeps only music and Claude.">Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3 data-fr="Codes Gmail" data-en="Gmail codes">Codes Gmail</h3><p data-fr="Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés." data-en="Your verification codes pop up in the island, ready to copy. Your emails are never modified.">Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés.</p></div>
+    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h3 data-fr="Privé par conception" data-en="Private by design">Privé par conception</h3><p data-fr="Tout tourne sur ton PC. Pas de compte, pas de télémétrie. Mots de passe et jetons chiffrés par Windows." data-en="Everything runs on your PC. No account, no telemetry. Passwords and tokens are encrypted by Windows.">Tout tourne sur ton PC. Pas de compte, pas de télémétrie. Mots de passe et jetons chiffrés par Windows.</p></div>
   </div>
 </div></section>
 
-<section id="installer" data-scene="idle"><div class="wrap">
+<section id="installer"><div class="wrap">
   <h2 class="reveal" data-fr="Installer Lagon" data-en="Install Lagon">Installer Lagon</h2>
   <p class="intro reveal" data-fr="Lagon est un projet personnel : pour l'instant, tu le compiles toi-même. Ça prend quelques minutes." data-en="Lagon is a personal project: for now you build it yourself. It takes a few minutes.">Lagon est un projet personnel : pour l'instant, tu le compiles toi-même. Ça prend quelques minutes.</p>
   <div class="steps">
-    <div class="step reveal" style="--i:0"><h3 data-fr="Prépare Windows" data-en="Prepare Windows">Prépare Windows</h3><p data-fr="Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio." data-en="Install Rust (rustup.rs) and the Visual Studio C++ build tools.">Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio.</p></div>
-    <div class="step reveal" style="--i:1"><h3 data-fr="Récupère le code" data-en="Get the code">Récupère le code</h3><p data-fr="Clone le dépôt GitHub de Lagon." data-en="Clone the Lagon GitHub repository.">Clone le dépôt GitHub de Lagon.</p></div>
-    <div class="step reveal" style="--i:2"><h3 data-fr="Compile et lance" data-en="Build and run">Compile et lance</h3><p data-fr="Une seule commande, et l'île apparaît en haut de ton écran." data-en="One command, and the island appears at the top of your screen.">Une seule commande, et l'île apparaît en haut de ton écran.</p></div>
+    <div class="step reveal"><h3 data-fr="Prépare Windows" data-en="Prepare Windows">Prépare Windows</h3><p data-fr="Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio." data-en="Install Rust (rustup.rs) and the Visual Studio C++ build tools.">Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio.</p></div>
+    <div class="step reveal"><h3 data-fr="Récupère le code" data-en="Get the code">Récupère le code</h3><p data-fr="Clone le dépôt GitHub de Lagon." data-en="Clone the Lagon GitHub repository.">Clone le dépôt GitHub de Lagon.</p></div>
+    <div class="step reveal"><h3 data-fr="Compile et lance" data-en="Build and run">Compile et lance</h3><p data-fr="Une seule commande, et l'île apparaît en haut de ton écran." data-en="One command, and the island appears at the top of your screen.">Une seule commande, et l'île apparaît en haut de ton écran.</p></div>
   </div>
 <pre><b>git</b> clone https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows.git
 <b>cd</b> Lagon---Dynamic-island-for-windows
@@ -336,77 +256,30 @@ let lang=saved||((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":
 setLang(lang);
 document.getElementById("lang").onclick=()=>{lang=lang==="fr"?"en":"fr";setLang(lang)};
 
-// ===== île interactive =====
+// île animée : repos → musique → Claude → autorisation → code → repos
 const isl=document.getElementById("island"),scenes=[...isl.querySelectorAll(".scene")];
-const SZ={idle:[124,32,16],music:[410,176,34],claude:[330,64,28],perm:[430,128,32],allowed:[330,64,28],denied:[330,64,28],done:[330,64,28],code:[380,84,28],tools:[390,78,28],notif:[390,70,28]};
-let cur="idle",lastUser=0,timers=[];
-function go(n,user){
-  if(user)lastUser=Date.now();
-  timers.forEach(clearTimeout);timers=[];
-  cur=n;const z=SZ[n]||SZ.idle;
-  scenes.forEach(e=>e.classList.toggle("on",e.dataset.s===n));
-  isl.classList.toggle("compact",n==="idle");
-  isl.style.width=z[0]+"px";isl.style.height=z[1]+"px";isl.style.borderRadius=z[2]+"px";
-  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.go===n||(n==="allowed"||n==="denied"||n==="done")&&c.dataset.go==="perm"));
-  if(n==="notif")timers.push(setTimeout(()=>go("idle"),3800));
-  if(n==="allowed")timers.push(setTimeout(()=>go("claude"),1500),setTimeout(()=>go("done"),4200),setTimeout(()=>go("idle"),7000));
-  if(n==="denied")timers.push(setTimeout(()=>go("idle"),2200));
-  if(n==="done")timers.push(setTimeout(()=>go("idle"),2600));
+const seq=[
+  {s:null,w:124,h:32,r:16,t:1800},
+  {s:"music",w:380,h:92,r:30,t:4200},
+  {s:null,w:124,h:32,r:16,t:900},
+  {s:"claude",w:330,h:64,r:28,t:3000},
+  {s:"perm",w:400,h:124,r:32,t:4200},
+  {s:null,w:124,h:32,r:16,t:900},
+  {s:"code",w:340,h:78,r:28,t:3400}
+];
+let i=0;
+function step(){
+  const c=seq[i];
+  scenes.forEach(e=>e.classList.toggle("on",e.dataset.s===c.s));
+  isl.classList.toggle("compact",!c.s);
+  isl.style.width=c.w+"px";isl.style.height=c.h+"px";isl.style.borderRadius=c.r+"px";
+  i=(i+1)%seq.length;setTimeout(step,c.t);
 }
-document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>go(b.dataset.go,true));
-document.getElementById("mini").onclick=()=>go("music",true);
-document.addEventListener("click",e=>{const p=e.target.closest("[data-perm]");if(p){go(p.dataset.perm==="1"?"allowed":"denied",true)}});
-document.addEventListener("keydown",e=>{if(e.key==="Escape")go("idle",true)});
-
-// lecteur
-const TR=[{t:"Joie de filles",a:"Spotify",d:136,c:["#f79c59","#c2456b","#3b2a7a"]},{t:"Lagoon Nights",a:"Deezer",d:201,c:["#4fd1c5","#2d6e9e","#1a2a5a"]},{t:"Coucher de soleil",a:"Apple Music",d:174,c:["#ffbf80","#e8575a","#5a2a6e"]}];
-let ti=0,pos=42,playing=true;
-const $=id=>document.getElementById(id),fmt=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
-function paint(){const t=TR[ti];$("mt").textContent=t.t;$("ma").textContent=t.a;$("mdur").textContent=fmt(t.d);$("mpos").textContent=fmt(pos);$("mfill").style.width=(pos/t.d*100)+"%";
-  const cv=$("cover").style;cv.setProperty("--c1",t.c[0]);cv.setProperty("--c2",t.c[1]);cv.setProperty("--c3",t.c[2]);
-  $("ppi").innerHTML=playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M8 5v14l11-7z"/>'}
-function setTrack(i){ti=(i+TR.length)%TR.length;pos=0;paint()}
-$("pp").onclick=()=>{playing=!playing;lastUser=Date.now();paint()};
-$("next").onclick=()=>{lastUser=Date.now();setTrack(ti+1)};
-$("prev").onclick=()=>{lastUser=Date.now();pos>4?(pos=0,paint()):setTrack(ti-1)};
-$("mbar").onclick=e=>{const r=e.currentTarget.getBoundingClientRect();pos=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*TR[ti].d;lastUser=Date.now();paint()};
-setInterval(()=>{if(!playing)return;pos+=1;if(pos>=TR[ti].d)setTrack(ti+1);else{$("mpos").textContent=fmt(pos);$("mfill").style.width=(pos/TR[ti].d*100)+"%"}},1000);
-paint();
-// copier le code
-$("copy").onclick=e=>{lastUser=Date.now();try{navigator.clipboard.writeText("482913")}catch(_){}const b=e.currentTarget;const l=document.documentElement.lang;b.textContent=l==="fr"?"Copié ✓":"Copied ✓";setTimeout(()=>b.textContent=b.dataset[l],1500)};
-// couleur des icônes
-document.querySelectorAll(".sw[data-c]").forEach(b=>b.onclick=()=>{document.documentElement.style.setProperty("--tool",b.dataset.c);go("tools",true)});
-
-// ===== défilement =====
-const root=document.documentElement;
-function onScroll(){
-  const y=scrollY,h=document.body.scrollHeight-innerHeight;
-  root.style.setProperty("--sy",y);
-  $("sp").style.width=(h>0?y/h*100:0)+"%";
-}
-addEventListener("scroll",onScroll,{passive:true});onScroll();
-// l'île suit la section affichée (sauf si tu viens de jouer avec)
-const so=new IntersectionObserver(es=>es.forEach(e=>{
-  if(e.isIntersecting&&Date.now()-lastUser>6000&&scrollY>250){go(e.target.dataset.scene)}
-}),{rootMargin:"-45% 0px -50% 0px"});
-document.querySelectorAll("[data-scene]").forEach(e=>so.observe(e));
-// démo automatique en haut de page
-const auto=["music","claude","perm","code","tools","notif"];let ai=0;
-function tick(){
-  if(scrollY<250&&Date.now()-lastUser>9000&&!document.hidden){
-    if(cur==="idle"){go(auto[ai%auto.length]);ai++}
-    else if(cur==="music"||cur==="claude"||cur==="perm"||cur==="code"||cur==="tools"){go("idle")}
-  }
-}
-setInterval(tick,3600);setTimeout(()=>go("music"),700);
+step();
 
 // apparition au scroll
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
 document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
-// léger effet 3D au survol des maquettes
-document.querySelectorAll(".demo").forEach(d=>{const t=d.querySelector(".static");if(!t)return;
-  d.addEventListener("mousemove",e=>{const r=d.getBoundingClientRect(),x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;t.style.transform=`perspective(700px) rotateY(${x*10}deg) rotateX(${-y*10}deg)`});
-  d.addEventListener("mouseleave",()=>t.style.transform="")});
 </script>
 </body>
 </html>

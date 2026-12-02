@@ -1,49 +1,39 @@
-# Privacy policy
+# Politique de confidentialité — Lagon
 
-*Last updated: November 14, 2026 · [Français plus bas](#politique-de-confidentialité)*
+*Dernière mise à jour : 2 décembre 2026*
 
-WowIsland is a desktop app that runs entirely on your PC. **The author does not collect, receive or store any of your data.** There is no account, no analytics, no telemetry and no server run by the project.
+Lagon est une application de bureau personnelle qui tourne entièrement sur ton PC. **Elle ne collecte, ne reçoit et ne stocke aucune de tes données.** Pas de compte, pas de statistiques, pas de télémétrie, pas de serveur du projet.
 
-## What stays on your PC
+## Ce qui reste sur ton PC
 
-Settings, logs, caches and downloaded tools are stored in `%USERPROFILE%\.dynamicisland`. Passwords and tokens you enter (Gmail app passwords, Spotify and Discord tokens) are encrypted with Windows DPAPI, so only your Windows session can read them. Uninstalling is deleting the exe and that folder.
+Les réglages, le journal, les caches et les outils téléchargés sont dans `%USERPROFILE%\.dynamicisland`. Les mots de passe et jetons que tu saisis (mot de passe d'application Gmail, jetons Spotify et Discord) sont chiffrés avec DPAPI de Windows : seule ta session Windows peut les lire. Pour tout effacer, supprime l'exe et ce dossier.
 
-## Services WowIsland talks to
+Pour les autorisations de Claude Code, Lagon échange avec Claude Code par de simples fichiers dans `%USERPROFILE%\.dynamicisland` (sessions, demandes d'autorisation). Rien n'est envoyé sur Internet.
 
-WowIsland only contacts a service when you use the feature that needs it. Each connection goes **directly from your PC to that service**; nothing goes through the project. These services have their own privacy policies.
+## Services contactés
 
-| Feature | Service | What is sent |
+Lagon ne contacte un service que lorsque tu utilises la fonction qui en a besoin, toujours **directement depuis ton PC**. Chaque service a sa propre politique de confidentialité.
+
+| Fonction | Service | Ce qui est envoyé |
 |---|---|---|
-| Gmail codes | Google (`imap.gmail.com`) | Your Gmail address and app password, to read new mails. Mails are never modified or marked as read. |
-| Synced lyrics | [LRCLIB](https://lrclib.net) | Title, artist, album and duration of the track playing |
-| Spotify volume | Spotify (`accounts.spotify.com`, `api.spotify.com`) | Sign-in with your Spotify account (OAuth), then volume / playback commands |
-| Discord voice | Discord (`discord.com`, `cdn.discordapp.com`) and the Discord app on your PC | Sign-in with your own Discord developer app (OAuth); avatars are loaded from Discord's CDN |
-| Game detection | Discord (`discord.com`, `cdn.discordapp.com`) | Download of Discord's public list of detectable games and their icons (no personal data) |
-| App icons | Apple (`itunes.apple.com`) | The name of the app that sent a notification, to find its icon |
-| Downloads | The site of the link you paste (YouTube, TikTok…), [Deezer API](https://developers.deezer.com) for music links, GitHub to fetch yt-dlp / ffmpeg / Deno | The link you paste; track titles and artists to match music links. Only if you turn on **Browser cookies** (off by default): yt-dlp reads that browser's cookies on your PC at download time and sends each site only its own cookies, like the browser would. They are never copied or kept by WowIsland. |
-| Send to phone | [LocalSend](https://localsend.org) on your own phone | The file you choose, over your local Wi-Fi only |
-| LoL coach | Riot's local API on your PC, [OP.GG](https://op.gg), Data Dragon (`ddragon.leagueoflegends.com`) | Champion names and your role, to fetch builds and tips |
-| Updates | GitHub (`api.github.com`, `github.com`) | At most once a day, at startup: a request for the latest version number. If you accept an update, `WowIsland.exe` and its SHA-256 are downloaded from this repository's releases. Nothing about you is sent. Can be turned off in *Settings → General → Automatic updates*. |
-| Claude Code | Anthropic (`api.anthropic.com`), only if you use the Claude Code feature | Your usage-quota request, with your local Claude Code sign-in (read in memory, never stored or logged) |
+| Codes Gmail | Google (`imap.gmail.com`) | Ton adresse Gmail et ton mot de passe d'application, pour lire les nouveaux mails. Les mails ne sont jamais modifiés ni marqués comme lus. |
+| Paroles synchronisées | [LRCLIB](https://lrclib.net) | Titre, artiste, album et durée du morceau en cours |
+| Volume Spotify | Spotify (`accounts.spotify.com`, `api.spotify.com`) | Connexion à ton compte Spotify (OAuth), puis commandes de volume et de lecture |
+| Vocal Discord | Discord et l'application Discord sur ton PC | Connexion avec ta propre application développeur Discord (OAuth) ; les avatars viennent du CDN de Discord |
+| Détection de jeux | Discord | Téléchargement de la liste publique des jeux détectables (aucune donnée personnelle) |
+| Icônes d'applications | Apple (`itunes.apple.com`) | Le nom de l'application qui a envoyé une notification, pour trouver son icône |
+| Téléchargements | Le site du lien collé, [Deezer](https://developers.deezer.com), GitHub (yt-dlp, ffmpeg, Deno) | Le lien collé ; titres et artistes pour les liens de musique. Si tu actives **Cookies du navigateur** (désactivé par défaut), yt-dlp lit ces cookies sur ton PC au moment du téléchargement ; Lagon ne les copie ni ne les garde. |
+| Envoi vers le téléphone | [LocalSend](https://localsend.org) | Le fichier choisi, uniquement via ton Wi-Fi local |
+| Coach LoL | API locale de Riot, [OP.GG](https://op.gg), Data Dragon | Noms de champions et rôle, pour récupérer builds et conseils |
+| Claude Code | Anthropic (`api.anthropic.com`), seulement si tu utilises cette fonction | Ta demande de quota d'utilisation, avec ta connexion locale à Claude Code (lue en mémoire, jamais enregistrée) |
+| Mises à jour | GitHub (`api.github.com`, `github.com`) | Au plus une fois par jour, au démarrage : une requête pour connaître le numéro de la dernière version. Rien sur toi n'est envoyé. Désactivable dans *Réglages → Général → Mises à jour automatiques*. |
 
-Notifications from Windows and from your iPhone (through Microsoft Phone Link) are read locally and shown in the island; they are not sent anywhere.
+Les notifications de Windows et de ton iPhone (via Mobile connecté) sont lues sur ton PC et affichées dans l'île ; elles ne sont envoyées nulle part.
 
 ## Contact
 
-Questions or concerns: open an issue at https://github.com/Belius303/wowisland/issues.
+Une question : ouvre une *issue* sur https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/issues.
 
 ---
 
-# Politique de confidentialité
-
-*Dernière mise à jour : 14 novembre 2026*
-
-WowIsland est une application de bureau qui tourne entièrement sur ton PC. **L'auteur ne collecte, ne reçoit et ne stocke aucune de tes données.** Pas de compte, pas de statistiques, pas de télémétrie, pas de serveur du projet.
-
-- **Sur ton PC :** réglages, journal, caches et outils sont dans `%USERPROFILE%\.dynamicisland`. Les mots de passe et jetons (mots de passe d'application Gmail, jetons Spotify / Discord) sont chiffrés avec DPAPI de Windows. Pour tout effacer, supprime l'exe et ce dossier.
-- **Services tiers :** WowIsland ne contacte un service que lorsque tu utilises la fonction qui en a besoin, toujours directement depuis ton PC (voir le tableau ci-dessus : Gmail, LRCLIB, GitHub, Spotify, Discord, Apple pour les icônes d'applis, sites de téléchargement, Deezer, GitHub, LocalSend en Wi-Fi local, OP.GG, Data Dragon, Anthropic). Chacun a sa propre politique de confidentialité.
-- **Cookies du navigateur** (téléchargeur, désactivé par défaut) : si tu l'actives, yt-dlp lit les cookies du navigateur choisi sur ton PC au moment du téléchargement et n'envoie à chaque site que ses propres cookies, comme le ferait le navigateur. WowIsland ne les copie ni ne les garde.
-- **Mises à jour** : au plus une fois par jour au démarrage, WowIsland demande à GitHub le numéro de la dernière version (rien sur toi). Si tu acceptes la mise à jour, `WowIsland.exe` et son SHA-256 sont téléchargés depuis les versions publiées de ce dépôt. Désactivable dans *Réglages → Général → Mises à jour automatiques*.
-- **Notifications** Windows et iPhone (via Mobile connecté) : lues sur ton PC, jamais envoyées ailleurs.
-
-Contact : https://github.com/Belius303/wowisland/issues
+Lagon est basé sur [WowIsland](https://github.com/Belius303/wowisland) de Belius303 (licence MIT). Ce document est une adaptation de sa politique de confidentialité.

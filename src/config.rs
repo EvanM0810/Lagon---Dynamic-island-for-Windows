@@ -73,6 +73,11 @@ pub struct Config {
     pub events_freq: String,
     /// Événements désactivés (clés : paques, noel, valentin, musique, fete, halloween).
     pub events_off: Vec<String>,
+    /// Fond personnalisé : nom du fichier copié dans le dossier de données ("" = aucun), vignettage de l'heure
+    /// ("none", "dark" ou "light") et cadrage vertical ("top", "center" ou "bottom").
+    pub bg_media: String,
+    pub bg_vignette: String,
+    pub bg_pos: String,
     /// Animations météo de l'île (désactivées par défaut : il faut d'abord choisir une ville).
     pub weather: bool,
     /// Ville choisie (libellé affiché) et ses coordonnées.
@@ -137,6 +142,9 @@ impl Default for Config {
             events: true,
             events_freq: "normal".into(),
             events_off: vec![],
+            bg_media: String::new(),
+            bg_vignette: "none".into(),
+            bg_pos: "center".into(),
             weather: false,
             weather_city: String::new(),
             weather_lat: 0.0,

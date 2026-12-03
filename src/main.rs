@@ -681,6 +681,10 @@ struct SettingsDto {
     #[serde(default)]
     events_off: Vec<String>,
     #[serde(default)]
+    bg_vignette: String,
+    #[serde(default)]
+    bg_pos: String,
+    #[serde(default)]
     weather: bool,
     #[serde(default)]
     weather_city: String,
@@ -742,6 +746,8 @@ fn get_settings() -> SettingsDto {
         events: c.events,
         events_freq: c.events_freq,
         events_off: c.events_off,
+        bg_vignette: c.bg_vignette,
+        bg_pos: c.bg_pos,
         weather: c.weather,
         weather_city: c.weather_city,
         weather_lat: c.weather_lat,
@@ -758,6 +764,75 @@ fn get_settings() -> SettingsDto {
         yt_cookies: c.yt_cookies,
         update_check: c.update_check,
     }
+}
+
+// ---------------- fond personnalisé (image, GIF ou vidéo) ----------------
+
+const BG_MAX_BYTES: usize = 15 * 1024 * 1024;
+
+fn bg_remove_files() {
+    if let Ok(rd) = std::fs::read_dir(config::dir()) {
+        for e in rd.flatten() {
+            if e.file_name().to_string_lossy().starts_with("background") {
+                let _ = std::fs::remove_file(e.path());
+            }
+        }
+    }
+}
+
+fn bg_mime(ext: &str) -> Option<&'static str> {
+    Some(match ext {
+        "png" => "image/png",
+        "jpg" | "jpeg" => "image/jpeg",
+        "gif" => "image/gif",
+        "webp" => "image/webp",
+        "mp4" => "video/mp4",
+        "webm" => "video/webm",
+        _ => return None,
+    })
+}
+
+/// Copie le fichier choisi dans les réglages (envoyé en base64) dans le dossier de données de Lagon.
+#[tauri::command]
+fn save_background(app: AppHandle, name: String, data: String) -> Result<(), String> {
+    let ext = name.rsplit('.').next().unwrap_or("").to_ascii_lowercase();
+    if bg_mime(&ext).is_none() {
+        return Err("Format non pris en charge (png, jpg, gif, webp, mp4 ou webm).".into());
+    }
+    use base64::{engine::general_purpose::STANDARD as B64, Engine};
+    let bytes = B64.decode(data.trim()).map_err(|_| "Fichier illisible.".to_string())?;
+    if bytes.is_empty() || bytes.len() > BG_MAX_BYTES {
+        return Err("Fichier trop gros (15 Mo maximum).".into());
+    }
+    bg_remove_files();
+    // nom unique : l'île sait ainsi que le fond a changé, même si l'extension est la même
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
+    let file = format!("background-{stamp}.{ext}");
+    std::fs::write(config::dir().join(&file), bytes).map_err(|e| e.to_string())?;
+    config::update(|c| c.bg_media = file)?;
+    let _ = app.emit("settings-changed", ());
+    Ok(())
+}
+
+#[tauri::command]
+fn clear_background(app: AppHandle) -> Result<(), String> {
+    bg_remove_files();
+    config::update(|c| c.bg_media = String::new())?;
+    let _ = app.emit("settings-changed", ());
+    Ok(())
+}
+
+/// Le fond actuel sous forme d'URL de données (data:), ou rien s'il n'y en a pas.
+#[tauri::command]
+fn get_background() -> Option<String> {
+    let name = config::get().bg_media;
+    if name.is_empty() || !name.starts_with("background") || name.contains(['/', '\\']) || name.contains("..") {
+        return None;
+    }
+    let mime = bg_mime(&name.rsplit('.').next()?.to_ascii_lowercase())?;
+    let bytes = std::fs::read(config::dir().join(&name)).ok()?;
+    use base64::{engine::general_purpose::STANDARD as B64, Engine};
+    Some(format!("data:{mime};base64,{}", B64.encode(bytes)))
 }
 
 #[tauri::command]
@@ -783,6 +858,8 @@ fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
         c.events = s.events;
         c.events_freq = if matches!(s.events_freq.as_str(), "rare" | "normal" | "often") { s.events_freq } else { "normal".into() };
         c.events_off = clean_keys(s.events_off);
+        c.bg_vignette = if matches!(s.bg_vignette.as_str(), "dark" | "light") { s.bg_vignette } else { "none".into() };
+        c.bg_pos = if matches!(s.bg_pos.as_str(), "top" | "bottom") { s.bg_pos } else { "center".into() };
         c.weather = s.weather;
         c.weather_city = s.weather_city.chars().filter(|c| !c.is_control()).take(80).collect::<String>().trim().to_string();
         let ok = s.weather_lat.is_finite() && s.weather_lon.is_finite() && s.weather_lat.abs() <= 90.0 && s.weather_lon.abs() <= 180.0;
@@ -849,7 +926,7 @@ fn remove_gmail(app: AppHandle, email: String) -> Result<(), String> {
 #[tauri::command]
 fn get_ui_config() -> serde_json::Value {
     let c = config::get();
-    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
+    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "bg": !c.bg_media.is_empty(), "bg_media": c.bg_media, "bg_vignette": c.bg_vignette, "bg_pos": c.bg_pos, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
 }
 
 #[tauri::command]
@@ -977,6 +1054,9 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             set_island_rects,
+            save_background,
+            clear_background,
+            get_background,
             open_music_app,
             open_launcher,
             sessions::perm_answer,

@@ -252,6 +252,9 @@
         <div class="row"><div><div class="t">Couleur de l'île</div><div class="d">Le fond de l'île. Les couleurs sombres ou moyennes rendent le mieux ; « Noir » remet l'île d'origine.</div></div><div class="end" style="display:flex;gap:8px;align-items:center"><input type="color" id="island-color" style="width:38px;height:30px;padding:0;border:none;background:none"><input type="text" id="island-hex" placeholder="#rrggbb" maxlength="7" title="Code couleur, validé avec Entrée" style="width:82px" autocomplete="off" spellcheck="false"><button class="btn" id="island-color-auto">Noir</button></div></div>
         <div class="row"><div><div class="t">Couleurs proposées</div></div><div class="end" id="island-swatches" style="display:flex;gap:8px"></div></div>
         <div class="row"><div><div class="t">Aperçu</div></div><div class="end"><div id="island-prev" style="width:124px;height:30px;border-radius:15px;background:#000;display:grid;place-items:center;box-shadow:0 0 0 .5px rgba(255,255,255,.1)"><span id="island-prev-t" data-noi18n style="font-size:12.5px;font-weight:600;font-variant-numeric:tabular-nums;color:#fff">12:34</span></div></div></div>
+        <div class="row"><div><div class="t">Fond personnalisé</div><div class="d" id="bg-d">Une image, un GIF ou une vidéo (png, jpg, gif, webp, mp4, webm — 15 Mo max). Il remplit toute l'île et la vidéo est toujours muette.</div><div class="d" id="bg-msg" style="margin-top:4px"></div></div><div class="end" style="display:flex;gap:8px;align-items:center"><input type="file" id="bg-file" accept=".png,.jpg,.jpeg,.gif,.webp,.mp4,.webm,image/*,video/mp4,video/webm" style="display:none"><button class="btn" id="bg-pick">Choisir…</button><button class="btn" id="bg-clear">Retirer</button></div></div>
+        <div class="row"><div><div class="t">Cadrage</div><div class="d">Quelle partie du média reste visible, l'île étant très allongée.</div></div><div class="end"><select id="bg-pos"><option value="top">Haut</option><option value="center">Centre</option><option value="bottom">Bas</option></select></div></div>
+        <div class="row"><div><div class="t">Vignettage de l'heure</div><div class="d">Un halo derrière l'heure pour qu'elle reste lisible sur le fond.</div></div><div class="end"><select id="bg-vig"><option value="none">Aucun</option><option value="dark">Noir</option><option value="light">Blanc</option></select></div></div>
       </div>
       <div class="gh">Heure</div>
       <div class="box">
@@ -717,6 +720,7 @@
       islandLoad();
       eventsRender();
       wxRender();
+      bgLoad();
       renderLaunchers();
       $("music-custom").style.display = s.music_app === "custom" ? "" : "none";
       $("yt-cookies").value = s.yt_cookies || "";
@@ -862,6 +866,31 @@
       const b = e.target.closest("[data-see]"); if (!b) return;
       try { window.__TAURI__.event.emit("lagon-event-preview", { kind: b.dataset.see }); } catch {}
     });
+
+    /* ---- fond personnalisé : image, GIF ou vidéo copié dans le dossier de Lagon ---- */
+    async function bgLoad() {
+      $("bg-pos").value = ["top", "bottom"].includes(s.bg_pos) ? s.bg_pos : "center";
+      $("bg-vig").value = ["dark", "light"].includes(s.bg_vignette) ? s.bg_vignette : "none";
+      try { const c = await invoke("get_ui_config"); $("bg-msg").textContent = c && c.bg ? "✓ Un fond est en place." : "Aucun fond."; $("bg-clear").disabled = !(c && c.bg); } catch {}
+    }
+    $("bg-pick").addEventListener("click", () => $("bg-file").click());
+    $("bg-file").addEventListener("change", () => {
+      const f = $("bg-file").files[0], msg = $("bg-msg");
+      $("bg-file").value = "";
+      if (!f) return;
+      if (f.size > 15 * 1024 * 1024) { msg.textContent = "Fichier trop gros (15 Mo maximum)."; return; }
+      msg.textContent = "Envoi…";
+      const r = new FileReader();
+      r.onerror = () => { msg.textContent = "Fichier illisible."; };
+      r.onload = async () => {
+        try { await invoke("save_background", { name: f.name, data: String(r.result).split(",")[1] || "" }); await bgLoad(); }
+        catch (e) { msg.textContent = typeof e === "string" ? e : "Impossible d'utiliser ce fichier."; }
+      };
+      r.readAsDataURL(f);
+    });
+    $("bg-clear").addEventListener("click", async () => { try { await invoke("clear_background"); await bgLoad(); } catch {} });
+    $("bg-pos").addEventListener("change", async () => { s.bg_pos = $("bg-pos").value; await save(); });
+    $("bg-vig").addEventListener("change", async () => { s.bg_vignette = $("bg-vig").value; await save(); });
 
     /* ---- météo : ville (Open-Meteo), fréquence, conditions, test ---- */
         function wxRender() {

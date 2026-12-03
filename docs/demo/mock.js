@@ -104,18 +104,28 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], bg: false, bg_media: "", bg_vignette: "none", bg_pos: "center", weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 
   /* ---------- commandes Tauri ---------- */
   var RECTS = [];
+  var bgData = "", bgRev = 0; // fond personnalisé de la démo : gardé en mémoire seulement
+  var BG_MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" };
   var handlers = {
     get_ui_config: function () {
-      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, weather: settings.weather, weather_city: settings.weather_city, weather_lat: settings.weather_lat, weather_lon: settings.weather_lon, weather_freq: settings.weather_freq, weather_off: settings.weather_off, spotify: false, lyrics_compact: false,
+      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, bg: !!bgData, bg_media: bgData ? "demo-bg" + bgRev : "", bg_vignette: settings.bg_vignette, bg_pos: settings.bg_pos, weather: settings.weather, weather_city: settings.weather_city, weather_lat: settings.weather_lat, weather_lon: settings.weather_lon, weather_freq: settings.weather_freq, weather_off: settings.weather_off, spotify: false, lyrics_compact: false,
         launchers: settings.launchers, hidden_tools: ["region", "full", "volume", "grab", "music", "claude"] };
     },
     get_settings: function () { return settings; },
+    save_background: function (a) {
+      var ext = String(a.name || "").split(".").pop().toLowerCase();
+      if (!BG_MIME[ext]) throw "Format non pris en charge (png, jpg, gif, webp, mp4 ou webm).";
+      bgData = "data:" + BG_MIME[ext] + ";base64," + a.data; bgRev++;
+      emit("settings-changed", null); return null;
+    },
+    clear_background: function () { bgData = ""; bgRev++; emit("settings-changed", null); return null; },
+    get_background: function () { return bgData || null; },
     save_settings: function (a) {
       if (a && a.s) {
         settings = Object.assign(settings, a.s);

@@ -264,6 +264,7 @@ function render() {
     el.classList.toggle("active", el.dataset.view === (view === "hidden" ? "idle" : view));
   });
   island.classList.toggle("hidden", view === "hidden");
+  island.classList.toggle("bg-idle", view === "idle" || view === "hidden"); // fond personnalisé : vignettage seulement quand l'île montre l'heure
   // teinte aux couleurs de la pochette quand la musique joue
   const m = S.media;
   // une notif prend la couleur de son appli (Instagram, Snapchat…), sinon la musique celle de la pochette
@@ -383,6 +384,37 @@ function applyIslandColor() {
     st.setProperty("--fg", "#111"); st.setProperty("--fg2", "rgba(0, 0, 0, 0.62)");
     st.setProperty("--fg3", "rgba(0, 0, 0, 0.4)"); st.setProperty("--line", "rgba(0, 0, 0, 0.14)");
   } else ["--fg", "--fg2", "--fg3", "--line"].forEach((p) => st.removeProperty(p));
+}
+/* ---------- fond personnalisé (image, GIF ou vidéo choisi dans les réglages) ---------- */
+let bgName = "", bgUrl = "";
+async function applyBackground(c) {
+  const isl = $("island"), host = $("bg");
+  if (!isl || !host) return;
+  const name = c.bg ? c.bg_media || "" : "";
+  const vig = c.bg_vignette === "dark" || c.bg_vignette === "light" ? c.bg_vignette : "none";
+  isl.classList.remove("vig-none", "vig-dark", "vig-light"); isl.classList.add("vig-" + vig);
+  host.style.setProperty("--bg-y", c.bg_pos === "top" ? "0%" : c.bg_pos === "bottom" ? "100%" : "50%");
+  if (name === bgName) return; // même fichier : rien à recharger
+  bgName = name;
+  if (!name) { isl.classList.remove("has-bg"); host.querySelectorAll("img, video").forEach((n) => n.remove()); if (bgUrl) { URL.revokeObjectURL(bgUrl); bgUrl = ""; } return; }
+  try {
+    const data = await invoke("get_background");
+    if (name !== bgName) return; // le réglage a encore changé entre-temps
+    if (!data) { isl.classList.remove("has-bg"); return; }
+    const blob = await (await fetch(data)).blob(); // un blob est plus léger qu'une longue URL de données pour une vidéo
+    if (bgUrl) URL.revokeObjectURL(bgUrl);
+    bgUrl = URL.createObjectURL(blob);
+    let el;
+    if (blob.type.startsWith("video/")) {
+      el = document.createElement("video");
+      el.muted = true; el.loop = true; el.autoplay = true; el.playsInline = true; el.setAttribute("muted", ""); // toujours muet
+    } else el = document.createElement("img");
+    el.alt = ""; el.draggable = false; el.src = bgUrl;
+    host.querySelectorAll("img, video").forEach((n) => n.remove());
+    host.prepend(el);
+    if (el.play) el.play().catch(() => {});
+    isl.classList.add("has-bg");
+  } catch { isl.classList.remove("has-bg"); }
 }
 /* ---------- animations de fête : un petit personnage sort de l'île de temps en temps ---------- */
 const EVT_EVERY = 20 * 60; // secondes : une animation de fête toutes les 20 min, intervalle fixe
@@ -3361,6 +3393,7 @@ async function loadUiConfig() {
       applyClockStyle();
       S.islandColor = c.island_color || "";
       applyIslandColor();
+      applyBackground(c);
       S.events = c.events !== false;
       S.eventsFreq = c.events_freq || "normal";
       S.eventsOff = c.events_off || [];

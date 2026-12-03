@@ -106,6 +106,7 @@ const S = {
   clockFont: "", clockColor: "", // police et couleur de l'heure (réglages)
   islandColor: "", // couleur de fond de l'île (réglages), "" = noir
   events: true, eventsFreq: "normal", eventsOff: [], evtNext: null, evtBusy: false, // animations de fête (réglages)
+  weather: false, wxCity: "", wxLat: 0, wxLon: 0, wxFreq: "normal", wxOff: [], wx: null, wxAt: 0, wxNext: null, wxRetry: 0, wxFetching: false, // météo (réglages)
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -411,15 +412,15 @@ const EVT_EASTER_BUNNY = `<svg viewBox="0 0 36 32" width="34" height="32" fill="
 function evtPlay(ev) {
   if (S.evtBusy || !ev || !evtCanPlay()) return;
   if (ev.art === "easter") return evtPlayEaster();
-  if (window.LAGON_SCENES && LAGON_SCENES[ev.key]) evtPlayArt(ev);
+  if (window.LAGON_SCENES && LAGON_SCENES[ev.key]) evtPlayScene(LAGON_SCENES[ev.key]);
 }
-/* Scènes SVG (events-art.js) : le CSS de style.css fait tout, sous la classe #island.evt-playing (4,5 s). */
-function evtPlayArt(ev) {
+/* Scène SVG (events-art.js, weather-art.js) : le CSS de style.css fait tout, sous la classe #island.evt-playing (4,5 s). */
+function evtPlayScene(html) {
   const host = $("evt"), isl = $("island");
-  if (!host || !isl) return;
+  if (!host || !isl || !html || S.evtBusy || !evtCanPlay()) return;
   S.evtBusy = true;
   const wrap = document.createElement("div");
-  wrap.className = "evt-art"; wrap.innerHTML = LAGON_SCENES[ev.key];
+  wrap.className = "evt-art"; wrap.innerHTML = html;
   host.appendChild(wrap);
   isl.classList.remove("evt-playing"); void isl.offsetWidth; isl.classList.add("evt-playing");
   let done = false;
@@ -428,6 +429,38 @@ function evtPlayArt(ev) {
   // l'île s'ouvre ou une alerte arrive : on range tout de suite
   const watch = setInterval(() => { if (!evtCanPlay()) end(); }, 150);
 }
+/* ---------- météo : Open-Meteo (ville choisie dans les réglages), une requête toutes les 30 min environ ---------- */
+const WX_EVERY = { rare: 1800, normal: 600, often: 180 }; // secondes entre deux animations
+const WX_REFRESH = 30 * 60 * 1000;
+async function wxFetch() {
+  S.wxFetching = true;
+  try {
+    // coordonnées arrondies à 0,01° (≈ 1 km) : on n'envoie pas plus de précision que nécessaire
+    const u = `https://api.open-meteo.com/v1/forecast?latitude=${S.wxLat.toFixed(2)}&longitude=${S.wxLon.toFixed(2)}&current=weather_code,wind_speed_10m,is_day&wind_speed_unit=kmh&timezone=auto`;
+    const r = await fetch(u, { cache: "no-store" });
+    if (!r.ok) throw new Error(r.status);
+    const c = (await r.json()).current;
+    S.wx = window.wxKey ? wxKey(c.weather_code, c.wind_speed_10m, c.is_day === 1) : null;
+    S.wxAt = Date.now();
+  } catch { S.wxRetry = Date.now() + 5 * 60 * 1000; } // hors ligne ou erreur : on garde la dernière météo et on réessaie plus tard
+  S.wxFetching = false;
+}
+function wxTick() {
+  if (!S.weather || (T && T.demo)) return;
+  if (!S.wxFetching && Date.now() - S.wxAt > WX_REFRESH && Date.now() > S.wxRetry) { wxFetch(); return; }
+  if (S.evtBusy) return;
+  if (S.wxNext == null) { if (S.wxAt) S.wxNext = Date.now() + 15000 + Math.random() * 15000; return; }
+  if (Date.now() < S.wxNext) return;
+  if (!evtCanPlay()) { S.wxNext = Date.now() + 15000; return; }
+  S.wxNext = Date.now() + (WX_EVERY[S.wxFreq] || 600) * 1000 * (0.7 + Math.random() * 0.6);
+  // météo trop ancienne (hors ligne depuis plus de 2 h) : on ne la montre pas
+  if (S.wx && !S.wxOff.includes(S.wx) && Date.now() - S.wxAt < 2 * 3600 * 1000 && window.LAGON_WEATHER_SCENES) evtPlayScene(LAGON_WEATHER_SCENES[S.wx]);
+}
+setInterval(wxTick, 5000);
+listen("lagon-weather-preview", (e) => {
+  const k = e.payload && e.payload.kind;
+  if (window.LAGON_WEATHER_SCENES && LAGON_WEATHER_SCENES[k]) evtPlayScene(LAGON_WEATHER_SCENES[k]);
+});
 /* Pâques : l'heure s'efface, la colline monte avec ses deux œufs, le lapin la traverse en 5 bonds, puis tout redescend (4 s).
    La scène est dessinée en 58 px de haut puis réduite à la hauteur de l'île. */
 function evtPlayEaster() {
@@ -3333,6 +3366,12 @@ async function loadUiConfig() {
       S.eventsFreq = c.events_freq || "normal";
       S.eventsOff = c.events_off || [];
       S.evtNext = null; // la fréquence a pu changer : on replanifie
+      const wLat = Number(c.weather_lat) || 0, wLon = Number(c.weather_lon) || 0;
+      if (wLat !== S.wxLat || wLon !== S.wxLon) { S.wx = null; S.wxAt = 0; S.wxRetry = 0; } // autre ville : on redemande la météo
+      S.weather = !!c.weather && !!c.weather_city && (wLat !== 0 || wLon !== 0);
+      S.wxCity = c.weather_city || ""; S.wxLat = wLat; S.wxLon = wLon;
+      S.wxFreq = c.weather_freq || "normal"; S.wxOff = c.weather_off || [];
+      S.wxNext = null;
       renderLaunchers(c.launchers || []);
       const mb = document.querySelector('[data-tool="music"]');
       if (mb) mb.title = S.musicApp ? "Ouvrir ton appli de musique" : "Ma musique";

@@ -104,7 +104,7 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 
@@ -112,7 +112,7 @@
   var RECTS = [];
   var handlers = {
     get_ui_config: function () {
-      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, spotify: false, lyrics_compact: false,
+      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, weather: settings.weather, weather_city: settings.weather_city, weather_lat: settings.weather_lat, weather_lon: settings.weather_lon, weather_freq: settings.weather_freq, weather_off: settings.weather_off, spotify: false, lyrics_compact: false,
         launchers: settings.launchers, hidden_tools: ["region", "full", "volume", "grab", "music", "claude"] };
     },
     get_settings: function () { return settings; },

@@ -405,6 +405,262 @@ svg { display: block; }
       100% { transform: scaleY(1); }
     }
 
+
+/* ---------------- animations météo : scènes SVG (grand soleil, soleil couvert, nuageux, pluie, orage, vent) ---------------- */
+/* === METEO : grand_soleil === */
+    /* Soleil rayonnant centré avec halo chaud et éclats lumineux */
+    #island.evt-playing .gs-sun-enter {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gsSunEnter 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #island.evt-playing .gs-sun-rays {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gsRaysSpin 8s linear infinite;
+    }
+    #island.evt-playing .gs-sun-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gsHaloPulse 1.6s ease-in-out infinite alternate;
+    }
+    #island.evt-playing .gs-sparkle-1 {
+      animation: gsSparkle 1.3s ease-in-out 0.2s infinite alternate;
+    }
+    #island.evt-playing .gs-sparkle-2 {
+      animation: gsSparkle 1.5s ease-in-out 0.7s infinite alternate;
+    }
+
+    @keyframes gsSunEnter {
+      0%, 7% { transform: scale(0.45) translateY(12px); opacity: 0; }
+      18%, 84% { transform: scale(1) translateY(0px); opacity: 1; }
+      95%, 100% { transform: scale(0.55) translateY(10px); opacity: 0; }
+    }
+    @keyframes gsRaysSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+    @keyframes gsHaloPulse {
+      0% { transform: scale(0.92); opacity: 0.45; }
+      100% { transform: scale(1.12); opacity: 0.85; }
+    }
+    @keyframes gsSparkle {
+      0% { opacity: 0.2; }
+      100% { opacity: 0.95; }
+    }
+
+    /* === METEO : soleil_couvert === */
+    /* Soleil brillant partiellement voilé par des nuages qui glissent */
+    #island.evt-playing .sc-sun-rays {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gsRaysSpin 10s linear infinite;
+    }
+    #island.evt-playing .sc-sun-bob {
+      animation: scSunBob 2.4s ease-in-out infinite;
+    }
+    #island.evt-playing .sc-cloud-front {
+      animation: scCloudFrontDrift 4.5s ease-in-out forwards;
+    }
+    #island.evt-playing .sc-cloud-back {
+      animation: scCloudBackDrift 4.5s linear forwards;
+    }
+
+    @keyframes scSunBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-2.5px); }
+    }
+    @keyframes scCloudFrontDrift {
+      0%, 7% { transform: translateX(-28px); }
+      50% { transform: translateX(8px); }
+      92%, 100% { transform: translateX(26px); }
+    }
+    @keyframes scCloudBackDrift {
+      0%, 7% { transform: translateX(-18px); }
+      92%, 100% { transform: translateX(22px); }
+    }
+
+    /* === METEO : nuageux === */
+    /* Nuages superposés qui traversent en parallaxe */
+    #island.evt-playing .nu-cloud-1 {
+      animation: nuDriftSlow 4.5s linear forwards;
+    }
+    #island.evt-playing .nu-cloud-2 {
+      animation: nuDriftMid 4.5s linear forwards;
+    }
+    #island.evt-playing .nu-cloud-3 {
+      animation: nuDriftFast 4.5s linear forwards;
+    }
+
+    @keyframes nuDriftSlow {
+      0%, 6% { transform: translateX(-24px); }
+      94%, 100% { transform: translateX(28px); }
+    }
+    @keyframes nuDriftMid {
+      0%, 6% { transform: translateX(-40px); }
+      94%, 100% { transform: translateX(46px); }
+    }
+    @keyframes nuDriftFast {
+      0%, 6% { transform: translateX(-52px); }
+      94%, 100% { transform: translateX(62px); }
+    }
+
+    /* === METEO : pluie === */
+    /* Nuages gris-bleu + gouttes régulières + petites ondes au sol */
+    #island.evt-playing .pl-cloud-bob {
+      animation: plCloudBob 2.2s ease-in-out infinite;
+    }
+    #island.evt-playing .pl-drops-1 {
+      animation: plRainFall 0.72s linear infinite;
+    }
+    #island.evt-playing .pl-drops-2 {
+      animation: plRainFall 0.72s linear 0.24s infinite;
+    }
+    #island.evt-playing .pl-drops-3 {
+      animation: plRainFall 0.72s linear 0.48s infinite;
+    }
+    #island.evt-playing .pl-ripple-1 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: plRipple 0.72s ease-out 0.35s infinite;
+    }
+    #island.evt-playing .pl-ripple-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: plRipple 0.72s ease-out 0.6s infinite;
+    }
+
+    @keyframes plCloudBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(2px); }
+    }
+    @keyframes plRainFall {
+      0% { transform: translate(0px, -6px); opacity: 0; }
+      18% { opacity: 1; }
+      82% { opacity: 1; }
+      100% { transform: translate(-7px, 24px); opacity: 0; }
+    }
+    @keyframes plRipple {
+      0% { transform: scaleX(0.3); opacity: 0; }
+      30% { opacity: 0.85; }
+      100% { transform: scaleX(1.35); opacity: 0; }
+    }
+
+    /* === METEO : orage === */
+    /* Nuages sombres, pluie soutenue, flashs lumineux et éclairs jaunes */
+    #island.evt-playing .or-cloud-shake {
+      animation: orCloudRumble 4.5s ease-in-out forwards;
+    }
+    #island.evt-playing .or-flash {
+      animation: orSkyFlash 4.5s linear forwards;
+    }
+    #island.evt-playing .or-bolt-1 {
+      animation: orBoltStrike1 4.5s linear forwards;
+    }
+    #island.evt-playing .or-bolt-2 {
+      animation: orBoltStrike2 4.5s linear forwards;
+    }
+    #island.evt-playing .or-rain-1 {
+      animation: orHeavyRain 0.52s linear infinite;
+    }
+    #island.evt-playing .or-rain-2 {
+      animation: orHeavyRain 0.52s linear 0.26s infinite;
+    }
+
+    @keyframes orCloudRumble {
+      0%, 26% { transform: translateX(0); }
+      28% { transform: translateX(-2px); }
+      30% { transform: translateX(2px); }
+      32%, 58% { transform: translateX(0); }
+      60% { transform: translateX(2.2px); }
+      62% { transform: translateX(-2.2px); }
+      64%, 100% { transform: translateX(0); }
+    }
+    @keyframes orSkyFlash {
+      0%, 24% { opacity: 0; }
+      26% { opacity: 0.42; }
+      29% { opacity: 0.08; }
+      31% { opacity: 0.28; }
+      35%, 56% { opacity: 0; }
+      58% { opacity: 0.48; }
+      61% { opacity: 0.1; }
+      63% { opacity: 0.3; }
+      68%, 100% { opacity: 0; }
+    }
+    @keyframes orBoltStrike1 {
+      0%, 24% { opacity: 0; }
+      26% { opacity: 1; }
+      29% { opacity: 0.25; }
+      31% { opacity: 1; }
+      36%, 100% { opacity: 0; }
+    }
+    @keyframes orBoltStrike2 {
+      0%, 56% { opacity: 0; }
+      58% { opacity: 1; }
+      61% { opacity: 0.25; }
+      63% { opacity: 1; }
+      68%, 100% { opacity: 0; }
+    }
+    @keyframes orHeavyRain {
+      0% { transform: translate(0px, -8px); opacity: 0; }
+      18% { opacity: 0.9; }
+      82% { opacity: 0.9; }
+      100% { transform: translate(-11px, 26px); opacity: 0; }
+    }
+
+    /* === METEO : vent === */
+    /* Rafales ondulées + feuilles emportées de gauche à droite */
+    #island.evt-playing .vt-gust-1 {
+      stroke-dasharray: 95 140;
+      animation: vtGustSweep 1.35s ease-in-out infinite;
+    }
+    #island.evt-playing .vt-gust-2 {
+      stroke-dasharray: 85 140;
+      animation: vtGustSweep 1.45s ease-in-out 0.35s infinite;
+    }
+    #island.evt-playing .vt-gust-3 {
+      stroke-dasharray: 75 140;
+      animation: vtGustSweep 1.25s ease-in-out 0.7s infinite;
+    }
+    #island.evt-playing .vt-leaf-track-1 {
+      animation: vtLeafCross 2.2s linear 0.2s infinite;
+    }
+    #island.evt-playing .vt-leaf-track-2 {
+      animation: vtLeafCross 2.5s linear 0.95s infinite;
+    }
+    #island.evt-playing .vt-leaf-track-3 {
+      animation: vtLeafCross 2.0s linear 1.5s infinite;
+    }
+    #island.evt-playing .vt-leaf-wave {
+      animation: vtLeafWave 0.9s ease-in-out infinite;
+    }
+    #island.evt-playing .vt-leaf-spin {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: vtLeafSpin 1.1s linear infinite;
+    }
+
+    @keyframes vtGustSweep {
+      0% { stroke-dashoffset: 145; opacity: 0; }
+      18% { opacity: 1; }
+      78% { opacity: 0.95; }
+      100% { stroke-dashoffset: -120; opacity: 0; }
+    }
+    @keyframes vtLeafCross {
+      0% { transform: translateX(-25px); opacity: 0; }
+      12% { opacity: 1; }
+      86% { opacity: 1; }
+      100% { transform: translateX(235px); opacity: 0; }
+    }
+    @keyframes vtLeafWave {
+      0%, 100% { transform: translateY(-4px); }
+      50% { transform: translateY(5px); }
+    }
+    @keyframes vtLeafSpin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
 /* ---------------- island ---------------- */
 #island {
   position: absolute;

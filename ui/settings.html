@@ -266,6 +266,15 @@
         <div class="row"><div><div class="t">Fréquence</div></div><div class="end"><select id="events-freq"><option value="rare">Rare (toutes les 10 min)</option><option value="normal">Normale (toutes les 3 min)</option><option value="often">Fréquente (toutes les minutes)</option></select></div></div>
         <div id="events-list"></div>
       </div>
+      <div class="gh">Météo</div>
+      <div class="box">
+        <div class="row"><div><div class="t">Animations météo</div><div class="d">De temps en temps, l'île montre le temps qu'il fait chez toi. Lagon demande la météo à Open-Meteo (service gratuit, sans compte) avec les coordonnées de ta ville, toutes les 30 min environ. Rien d'autre n'est envoyé.</div></div><label class="sw"><input type="checkbox" data-k="weather"><span></span></label></div>
+        <div class="row col"><div><div class="t">Ma ville</div><div class="d" id="wx-city-d">Aucune ville choisie.</div></div>
+          <div style="display:flex;gap:8px;margin-top:8px"><input type="text" id="wx-q" placeholder="Ex. : Dole" maxlength="60" style="flex:1" autocomplete="off" spellcheck="false"><button class="btn" id="wx-search">Chercher</button><button class="btn" id="wx-clear">Effacer</button></div>
+          <div id="wx-results" style="margin-top:8px;display:grid;gap:6px"></div><div class="d" id="wx-msg" style="margin-top:6px"></div></div>
+        <div class="row"><div><div class="t">Fréquence</div></div><div class="end"><select id="wx-freq"><option value="rare">Rare (toutes les 30 min)</option><option value="normal">Normale (toutes les 10 min)</option><option value="often">Fréquente (toutes les 3 min)</option></select></div></div>
+        <div id="wx-list"></div>
+      </div>
     </section>
 
     <!-- ======================= Notifications ======================= -->
@@ -486,6 +495,7 @@
   <script src="iconlib.js"></script>
   <script src="clockfont.js"></script>
   <script src="events.js"></script>
+  <script src="weather.js"></script>
   <script>
     const { invoke } = window.__TAURI__.core;
     const $ = (id) => document.getElementById(id);
@@ -708,6 +718,7 @@
       clockLoad();
       islandLoad();
       eventsRender();
+      wxRender();
       renderLaunchers();
       $("music-custom").style.display = s.music_app === "custom" ? "" : "none";
       $("yt-cookies").value = s.yt_cookies || "";
@@ -855,6 +866,54 @@
       try { window.__TAURI__.event.emit("lagon-event-preview", { kind: b.dataset.see }); } catch {}
     });
     $("events-freq").addEventListener("change", async () => { s.events_freq = $("events-freq").value; await save(); });
+
+    /* ---- météo : ville (Open-Meteo), fréquence, conditions, test ---- */
+    const WX_FREQS = ["rare", "normal", "often"];
+    function wxRender() {
+      const off = new Set(s.weather_off || []);
+      $("wx-list").innerHTML = LAGON_WX.map((w) => `<div class="row"><div><div class="t"><span data-noi18n style="margin-right:6px">${w.icon}</span>${w.label}</div><div class="d">${w.desc}</div></div><div class="end"><button class="btn" data-wxsee="${w.key}">Voir</button><label class="sw"><input type="checkbox" data-wx="${w.key}"${off.has(w.key) ? "" : " checked"}><span></span></label></div></div>`).join("");
+      $("wx-freq").value = WX_FREQS.includes(s.weather_freq) ? s.weather_freq : "normal";
+      const d = $("wx-city-d");
+      d.textContent = s.weather_city ? "📍 " + s.weather_city : "Aucune ville choisie.";
+      d.setAttribute("data-noi18n", s.weather_city ? "1" : ""); if (!s.weather_city) d.removeAttribute("data-noi18n");
+    }
+    const IS_DEMO = !!(window.__TAURI__ && window.__TAURI__.demo);
+    async function wxSearch() {
+      const q = $("wx-q").value.trim(), box = $("wx-results"), msg = $("wx-msg");
+      box.innerHTML = ""; msg.textContent = "";
+      if (q.length < 2) return;
+      if (IS_DEMO) { msg.textContent = "Recherche indisponible dans la démo."; return; }
+      msg.textContent = "Recherche…";
+      try {
+        const r = await fetch("https://geocoding-api.open-meteo.com/v1/search?count=6&language=fr&format=json&name=" + encodeURIComponent(q));
+        const list = ((await r.json()).results || []);
+        msg.textContent = list.length ? "" : "Aucune ville trouvée.";
+        list.forEach((c) => {
+          const label = [c.name, c.admin1, c.country].filter(Boolean).join(", ");
+          const b = document.createElement("button");
+          b.className = "btn"; b.style.textAlign = "left"; b.setAttribute("data-noi18n", "1"); b.textContent = label;
+          b.onclick = async () => {
+            s.weather_city = label; s.weather_lat = Number(c.latitude); s.weather_lon = Number(c.longitude);
+            if (!s.weather) { s.weather = true; document.querySelector('[data-k="weather"]').checked = true; }
+            box.innerHTML = ""; $("wx-q").value = ""; wxRender(); await save();
+          };
+          box.appendChild(b);
+        });
+      } catch { msg.textContent = "Recherche impossible (pas de connexion ?)."; }
+    }
+    $("wx-search").addEventListener("click", wxSearch);
+    $("wx-q").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); wxSearch(); } });
+    $("wx-clear").addEventListener("click", async () => { s.weather_city = ""; s.weather_lat = 0; s.weather_lon = 0; s.weather = false; document.querySelector('[data-k="weather"]').checked = false; $("wx-results").innerHTML = ""; $("wx-msg").textContent = ""; wxRender(); await save(); });
+    $("wx-freq").addEventListener("change", async () => { s.weather_freq = $("wx-freq").value; await save(); });
+    $("wx-list").addEventListener("change", async (e) => {
+      const c = e.target.closest("[data-wx]"); if (!c) return;
+      const off = new Set(s.weather_off || []); c.checked ? off.delete(c.dataset.wx) : off.add(c.dataset.wx);
+      s.weather_off = [...off]; await save();
+    });
+    $("wx-list").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-wxsee]"); if (!b) return;
+      try { window.__TAURI__.event.emit("lagon-weather-preview", { kind: b.dataset.wxsee }); } catch {}
+    });
 
     async function save() {
       document.querySelectorAll("[data-k]").forEach((el) => (s[el.dataset.k] = el.checked));

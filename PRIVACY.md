@@ -1,6 +1,6 @@
 # Politique de confidentialité — Lagon
 
-*Dernière mise à jour : 2 décembre 2026*
+*Dernière mise à jour : 3 décembre 2026*
 
 Lagon est une application de bureau personnelle qui tourne entièrement sur ton PC. **Elle ne collecte, ne reçoit et ne stocke aucune de tes données.** Pas de compte, pas de statistiques, pas de télémétrie, pas de serveur du projet.
 
@@ -26,6 +26,7 @@ Lagon ne contacte un service que lorsque tu utilises la fonction qui en a besoin
 | Envoi vers le téléphone | [LocalSend](https://localsend.org) | Le fichier choisi, uniquement via ton Wi-Fi local |
 | Coach LoL | API locale de Riot, [OP.GG](https://op.gg), Data Dragon | Noms de champions et rôle, pour récupérer builds et conseils |
 | Claude Code | Anthropic (`api.anthropic.com`), seulement si tu utilises cette fonction | Ta demande de quota d'utilisation, avec ta connexion locale à Claude Code (lue en mémoire, jamais enregistrée) |
+| Animations météo | [Open-Meteo](https://open-meteo.com) (`geocoding-api.open-meteo.com`, `api.open-meteo.com`) | Désactivées par défaut. Si tu actives la fonction : le nom de ville que tu cherches, puis les coordonnées de la ville choisie (arrondies à 1 km) toutes les 30 min environ, pour connaître le temps qu'il fait. Aucune position GPS n'est utilisée. |
 | Mises à jour | GitHub (`api.github.com`, `github.com`) | Au plus une fois par jour, au démarrage : une requête pour connaître le numéro de la dernière version. Rien sur toi n'est envoyé. Désactivable dans *Réglages → Général → Mises à jour automatiques*. |
 
 Les notifications de Windows et de ton iPhone (via Mobile connecté) sont lues sur ton PC et affichées dans l'île ; elles ne sont envoyées nulle part.

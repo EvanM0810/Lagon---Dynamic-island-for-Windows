@@ -71,8 +71,18 @@ pub struct Config {
     pub events: bool,
     /// Fréquence des animations : "rare", "normal" ou "often".
     pub events_freq: String,
-    /// Événements désactivés (clés : paques, noel, nouvelan, valentin, poisson, travail, musique, fete, halloween).
+    /// Événements désactivés (clés : paques, noel, valentin, musique, fete, halloween).
     pub events_off: Vec<String>,
+    /// Animations météo de l'île (désactivées par défaut : il faut d'abord choisir une ville).
+    pub weather: bool,
+    /// Ville choisie (libellé affiché) et ses coordonnées.
+    pub weather_city: String,
+    pub weather_lat: f64,
+    pub weather_lon: f64,
+    /// Fréquence des animations météo : "rare", "normal" ou "often".
+    pub weather_freq: String,
+    /// Conditions désactivées (clés : grand_soleil, soleil_couvert, nuageux, pluie, orage, vent).
+    pub weather_off: Vec<String>,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
     pub discord_client_id: String,
     /// Secret client Discord chiffré DPAPI.
@@ -127,6 +137,12 @@ impl Default for Config {
             events: true,
             events_freq: "normal".into(),
             events_off: vec![],
+            weather: false,
+            weather_city: String::new(),
+            weather_lat: 0.0,
+            weather_lon: 0.0,
+            weather_freq: "normal".into(),
+            weather_off: vec![],
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),
             discord_refresh_enc: String::new(),

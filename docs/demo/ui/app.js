@@ -385,10 +385,9 @@ function applyIslandColor() {
   } else ["--fg", "--fg2", "--fg3", "--line"].forEach((p) => st.removeProperty(p));
 }
 /* ---------- animations de fête : un petit personnage sort de l'île de temps en temps ---------- */
-const EVT_EVERY = { rare: 600, normal: 180, often: 60 }; // secondes, en moyenne
+const EVT_EVERY = 20 * 60; // secondes : une animation de fête toutes les 20 min, intervalle fixe
 function evtSchedule(first) {
-  const base = (EVT_EVERY[S.eventsFreq] || 180) * 1000;
-  S.evtNext = Date.now() + (first ? 12000 + Math.random() * 18000 : base * (0.6 + Math.random() * 0.8));
+  S.evtNext = Date.now() + (first ? 15000 : EVT_EVERY * 1000); // la 1re quelques secondes après le démarrage, puis toutes les 20 min
 }
 function evtTick() {
   if (!S.events || S.evtBusy || !window.activeEvents) return;
@@ -430,7 +429,7 @@ function evtPlayScene(html) {
   const watch = setInterval(() => { if (!evtCanPlay()) end(); }, 150);
 }
 /* ---------- météo : Open-Meteo (ville choisie dans les réglages), une requête toutes les 30 min environ ---------- */
-const WX_EVERY = { rare: 1800, normal: 600, often: 180 }; // secondes entre deux animations
+const WX_EVERY = 30 * 60; // secondes : une animation météo toutes les 30 min, intervalle fixe
 const WX_REFRESH = 30 * 60 * 1000;
 async function wxFetch() {
   S.wxFetching = true;
@@ -449,10 +448,10 @@ function wxTick() {
   if (!S.weather || (T && T.demo)) return;
   if (!S.wxFetching && Date.now() - S.wxAt > WX_REFRESH && Date.now() > S.wxRetry) { wxFetch(); return; }
   if (S.evtBusy) return;
-  if (S.wxNext == null) { if (S.wxAt) S.wxNext = Date.now() + 15000 + Math.random() * 15000; return; }
+  if (S.wxNext == null) { if (S.wxAt) S.wxNext = Date.now() + 20000; return; }
   if (Date.now() < S.wxNext) return;
   if (!evtCanPlay()) { S.wxNext = Date.now() + 15000; return; }
-  S.wxNext = Date.now() + (WX_EVERY[S.wxFreq] || 600) * 1000 * (0.7 + Math.random() * 0.6);
+  S.wxNext = Date.now() + WX_EVERY * 1000;
   // météo trop ancienne (hors ligne depuis plus de 2 h) : on ne la montre pas
   if (S.wx && !S.wxOff.includes(S.wx) && Date.now() - S.wxAt < 2 * 3600 * 1000 && window.LAGON_WEATHER_SCENES) evtPlayScene(LAGON_WEATHER_SCENES[S.wx]);
 }

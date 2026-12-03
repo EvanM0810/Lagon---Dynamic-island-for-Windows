@@ -678,4 +678,11 @@ window.I18N_EN_HTML = {
 "Couleur de l'heure": "Time color",
 "« Auto » garde la couleur d'origine.": "“Auto” keeps the original color.",
 "Aperçu": "Preview",
+"Personnalisation": "Customization",
+"Les couleurs et le style de l'île.": "The island's colors and style.",
+"Île": "Island",
+"Couleur de l'île": "Island color",
+"Le fond de l'île. Les couleurs sombres ou moyennes rendent le mieux ; « Noir » remet l'île d'origine.": "The island's background. Dark or medium colors look best; “Black” restores the original island.",
+"Noir": "Black",
+"Couleurs proposées": "Suggested colors",
 };

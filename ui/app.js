@@ -104,6 +104,7 @@ const S = {
   musicApp: "", // appli ouverte par « Ma musique » (réglages)
   toolColor: "", // couleur commune des icônes de la barre (réglages)
   clockFont: "", clockColor: "", // police et couleur de l'heure (réglages)
+  islandColor: "", // couleur de fond de l'île (réglages), "" = noir
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -367,6 +368,19 @@ function applyClockStyle() {
   const f = window.clockFontCss ? clockFontCss(S.clockFont) : "";
   if (f) st.setProperty("--clock-font", f); else st.removeProperty("--clock-font");
   if (/^#[0-9a-f]{6}$/i.test(S.clockColor || "")) st.setProperty("--clock-color", S.clockColor); else st.removeProperty("--clock-color");
+}
+/* couleur de fond de l'île ; sur un fond clair, le texte passe en sombre pour rester lisible */
+function applyIslandColor() {
+  const st = document.documentElement.style, c = /^#[0-9a-f]{6}$/i.test(S.islandColor || "") ? S.islandColor : "";
+  const props = ["--island", "--fg", "--fg2", "--fg3", "--line"];
+  if (!c) { props.forEach((p) => st.removeProperty(p)); return; }
+  st.setProperty("--island", c);
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  const light = 0.2126 * r + 0.7152 * g + 0.0722 * b > 0.4;
+  if (light) {
+    st.setProperty("--fg", "#111"); st.setProperty("--fg2", "rgba(0, 0, 0, 0.62)");
+    st.setProperty("--fg3", "rgba(0, 0, 0, 0.4)"); st.setProperty("--line", "rgba(0, 0, 0, 0.14)");
+  } else ["--fg", "--fg2", "--fg3", "--line"].forEach((p) => st.removeProperty(p));
 }
 function textWidth(t, cap = 250) {
   if (!t) return 0;
@@ -3215,6 +3229,8 @@ async function loadUiConfig() {
       S.clockFont = c.clock_font || "";
       S.clockColor = c.clock_color || "";
       applyClockStyle();
+      S.islandColor = c.island_color || "";
+      applyIslandColor();
       renderLaunchers(c.launchers || []);
       const mb = document.querySelector('[data-tool="music"]');
       if (mb) mb.title = S.musicApp ? "Ouvrir ton appli de musique" : "Ma musique";

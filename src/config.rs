@@ -65,6 +65,8 @@ pub struct Config {
     pub clock_font: String,
     /// Couleur de l'heure (« #rrggbb »), vide = couleur d'origine.
     pub clock_color: String,
+    /// Couleur de fond de l'île (« #rrggbb »), vide = noir.
+    pub island_color: String,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
     pub discord_client_id: String,
     /// Secret client Discord chiffré DPAPI.
@@ -115,6 +117,7 @@ impl Default for Config {
             tool_color: String::new(),
             clock_font: String::new(),
             clock_color: String::new(),
+            island_color: String::new(),
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),
             discord_refresh_enc: String::new(),

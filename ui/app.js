@@ -407,24 +407,42 @@ const EVT_EASTER_EGGS = [
   `<svg class="evt-prop" style="left:calc(73.3% - 10px);top:12px" viewBox="144 12 20 18" width="20" height="18"><ellipse cx="154" cy="21.5" rx="5" ry="6.5" fill="#7DD3FC"/><circle cx="152.5" cy="19.5" r="1.1" fill="#FDE047"/><circle cx="155.8" cy="21.2" r="1.1" fill="#FDE047"/><circle cx="153" cy="23.8" r="1" fill="#FFFFFF" opacity="0.9"/></svg>`,
 ];
 const EVT_EASTER_BUNNY = `<svg viewBox="0 0 36 32" width="34" height="32" fill="none"><circle cx="7.5" cy="22.5" r="3.2" fill="#FFFFFF"/><ellipse cx="15.5" cy="22.5" rx="7.8" ry="5.6" fill="#FFFFFF"/><ellipse cx="11.5" cy="27.2" rx="3.2" ry="1.8" fill="#F3F4F6"/><ellipse cx="20.5" cy="27.2" rx="2.8" ry="1.7" fill="#FFFFFF"/><g class="evt-ears"><ellipse cx="20" cy="8.5" rx="2.1" ry="6.2" transform="rotate(-14 20 8.5)" fill="#E5E7EB"/><ellipse cx="22.8" cy="8.8" rx="2.2" ry="6.4" transform="rotate(6 22.8 8.8)" fill="#FFFFFF"/><ellipse cx="22.9" cy="9" rx="1" ry="3.8" transform="rotate(6 22.9 9)" fill="#FBCFE8"/></g><circle cx="23.5" cy="17" r="4.8" fill="#FFFFFF"/><circle cx="25.6" cy="16.2" r="0.95" fill="#18181B"/><circle cx="28.1" cy="17.6" r="0.85" fill="#F472B6"/></svg>`;
-/* Chorégraphie de 4 s : l'heure s'efface, la colline monte avec ses deux décors, le personnage la traverse en
-   5 bonds, la colline redescend et l'heure revient. La scène est dessinée en 58 px de haut puis réduite à celle de l'île. */
+/* Lance l'animation d'un événement (seulement si l'île n'affiche que l'heure). */
 function evtPlay(ev) {
   if (S.evtBusy || !ev || !evtCanPlay()) return;
+  if (ev.art === "easter") return evtPlayEaster();
+  if (window.LAGON_SCENES && LAGON_SCENES[ev.key]) evtPlayArt(ev);
+}
+/* Scènes SVG (events-art.js) : le CSS de style.css fait tout, sous la classe #island.evt-playing (4,5 s). */
+function evtPlayArt(ev) {
+  const host = $("evt"), isl = $("island");
+  if (!host || !isl) return;
+  S.evtBusy = true;
+  const wrap = document.createElement("div");
+  wrap.className = "evt-art"; wrap.innerHTML = LAGON_SCENES[ev.key];
+  host.appendChild(wrap);
+  isl.classList.remove("evt-playing"); void isl.offsetWidth; isl.classList.add("evt-playing");
+  let done = false;
+  const end = () => { if (done) return; done = true; clearInterval(watch); clearTimeout(timer); isl.classList.remove("evt-playing"); wrap.remove(); S.evtBusy = false; };
+  const timer = setTimeout(end, 4550);
+  // l'île s'ouvre ou une alerte arrive : on range tout de suite
+  const watch = setInterval(() => { if (!evtCanPlay()) end(); }, 150);
+}
+/* Pâques : l'heure s'efface, la colline monte avec ses deux œufs, le lapin la traverse en 5 bonds, puis tout redescend (4 s).
+   La scène est dessinée en 58 px de haut puis réduite à la hauteur de l'île. */
+function evtPlayEaster() {
   const host = $("evt"), isl = $("island"), clock = $("i-time");
   if (!host || !isl || !clock) return;
   S.evtBusy = true;
-  const k = isl.offsetHeight / 58, NW = isl.offsetWidth / k, hill = ev.hill || ["#229944", "#34C759"];
-  const easter = ev.art === "easter";
-  const prop = (txt, left) => `<span class="evt-prop evt-emoji" style="left:calc(${left}% - 10px);top:8px;font-size:20px">${txt}</span>`;
+  const k = isl.offsetHeight / 58, NW = isl.offsetWidth / k;
   const scene = document.createElement("div");
   scene.className = "evt-scene"; scene.style.width = NW + "px"; scene.style.transform = `scale(${k})`;
   scene.innerHTML = `<div class="evt-ground">
-      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V22 Q55 12 115 20 T215 19 V36 Z" fill="${hill[0]}"/></svg>
-      ${easter ? EVT_EASTER_EGGS.join("") : prop(ev.sprites[1], 22.9) + prop(ev.sprites[2], 73.3)}
-      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V25 Q65 19 130 25 T215 24 V36 Z" fill="${hill[1]}"/></svg>
+      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V22 Q55 12 115 20 T215 19 V36 Z" fill="#229944"/></svg>
+      ${EVT_EASTER_EGGS.join("")}
+      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V25 Q65 19 130 25 T215 24 V36 Z" fill="#34C759"/></svg>
     </div>
-    <div class="evt-track"><div class="evt-hop">${easter ? EVT_EASTER_BUNNY : `<span class="evt-emoji">${ev.sprites[0]}</span>`}</div></div>`;
+    <div class="evt-track"><div class="evt-hop">${EVT_EASTER_BUNNY}</div></div>`;
   host.appendChild(scene);
   const anims = [];
   const kf = (list, easing) => list.map((f) => ({ easing, ...f }));

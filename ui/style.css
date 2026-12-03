@@ -47,8 +47,363 @@ svg { display: block; }
 .evt-prop { position: absolute; transform-box: fill-box; transform-origin: 50% 85%; opacity: 0; will-change: transform, opacity; }
 .evt-track { position: absolute; bottom: 10px; left: 0; width: 34px; height: 32px; will-change: transform; }
 .evt-hop { width: 100%; height: 100%; transform-origin: center bottom; will-change: transform; display: grid; place-items: center; }
-.evt-emoji { font-size: 26px; line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
 .evt-ears { transform-origin: 21px 13px; }
+
+
+/* ---------------- animations de fête : scènes SVG (Noël, Fête nationale, Halloween, Saint-Valentin, Fête de la musique) ----------------
+   Dessinées en 210 x 58 puis recadrées sur l'île (voir events-art.js). Durée 4,5 s : l'heure s'efface, la scène joue, l'heure revient. */
+.evt-art { position: absolute; inset: 0; }
+.evt-art .scene-svg { display: block; width: 100%; height: 100%; }
+#island.evt-playing #i-time { animation: evtClock 4.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; }
+@keyframes evtClock {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  8.9% { opacity: 0; transform: translateY(-4px) scale(0.86); }
+  91.1% { opacity: 0; transform: translateY(3.5px) scale(0.9); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+/* Enveloppe commune d'entrée/sortie d'une scène (0.4 s → 4.1 s) */
+    #island.evt-playing .scene-root {
+      animation: sceneEnvelope 4.5s ease-in-out forwards;
+    }
+
+    @keyframes sceneEnvelope {
+      0%, 6% {
+        opacity: 0;
+      }
+      11%, 89% {
+        opacity: 1;
+      }
+      96%, 100% {
+        opacity: 0;
+      }
+    }
+
+    /* === FETE : noel === */
+    /* Le Père Noël et son traîneau tiré par un renne */
+    #island.evt-playing .noel-ground {
+      animation: noelGroundSlide 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #island.evt-playing .noel-sleigh-track {
+      animation: noelSleighCross 4.5s linear forwards;
+    }
+    #island.evt-playing .noel-sleigh-bob {
+      animation: noelSleighBob 0.9s ease-in-out infinite;
+    }
+    #island.evt-playing .noel-snow-1 {
+      animation: noelSnowFall 2.2s linear infinite;
+    }
+    #island.evt-playing .noel-snow-2 {
+      animation: noelSnowFall 2.6s linear 0.6s infinite;
+    }
+    #island.evt-playing .noel-star {
+      animation: noelTwinkle 1.1s ease-in-out infinite alternate;
+    }
+    #island.evt-playing .noel-sparkle {
+      animation: noelSparklePulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes noelGroundSlide {
+      0%, 6% { transform: translateY(20px); opacity: 0; }
+      14%, 86% { transform: translateY(0); opacity: 1; }
+      95%, 100% { transform: translateY(20px); opacity: 0; }
+    }
+    @keyframes noelSleighCross {
+      0%, 9% { transform: translateX(-105px); }
+      90%, 100% { transform: translateX(225px); }
+    }
+    @keyframes noelSleighBob {
+      0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
+      50% { transform: translateY(-4.5px) rotate(1.5deg); }
+    }
+    @keyframes noelSnowFall {
+      0% { transform: translateY(-8px); opacity: 0; }
+      15% { opacity: 0.9; }
+      85% { opacity: 0.9; }
+      100% { transform: translateY(44px); opacity: 0; }
+    }
+    @keyframes noelTwinkle {
+      0% { opacity: 0.35; }
+      100% { opacity: 1; }
+    }
+    @keyframes noelSparklePulse {
+      0% { opacity: 0.25; }
+      100% { opacity: 1; }
+    }
+
+    /* === FETE : fete_nationale === */
+    /* Feu d'artifice du 14 juillet (Bleu, Blanc, Rouge, Or) */
+    #island.evt-playing .fw-rocket-1 {
+      animation: fwRocket1 4.5s ease-out forwards;
+    }
+    #island.evt-playing .fw-burst-1 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fwBurst1 4.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #island.evt-playing .fw-rocket-2 {
+      animation: fwRocket2 4.5s ease-out forwards;
+    }
+    #island.evt-playing .fw-burst-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fwBurst2 4.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #island.evt-playing .fw-rocket-3 {
+      animation: fwRocket3 4.5s ease-out forwards;
+    }
+    #island.evt-playing .fw-burst-3 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fwBurst3 4.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    #island.evt-playing .fw-rocket-4 {
+      animation: fwRocket4 4.5s ease-out forwards;
+    }
+    #island.evt-playing .fw-burst-4 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: fwBurst4 4.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* Fusée 1 (Gauche - Bleu/Or) */
+    @keyframes fwRocket1 {
+      0%, 9% { transform: translateY(38px); opacity: 0; }
+      12% { opacity: 1; }
+      21% { transform: translateY(0px); opacity: 1; }
+      22%, 100% { transform: translateY(0px); opacity: 0; }
+    }
+    @keyframes fwBurst1 {
+      0%, 20% { transform: scale(0.15); opacity: 0; }
+      23% { transform: scale(0.65); opacity: 1; }
+      38% { transform: scale(1.12); opacity: 1; }
+      48%, 100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* Fusée 2 (Droite - Rouge/Blanc) */
+    @keyframes fwRocket2 {
+      0%, 24% { transform: translateY(38px); opacity: 0; }
+      27% { opacity: 1; }
+      36% { transform: translateY(0px); opacity: 1; }
+      37%, 100% { transform: translateY(0px); opacity: 0; }
+    }
+    @keyframes fwBurst2 {
+      0%, 35% { transform: scale(0.15); opacity: 0; }
+      38% { transform: scale(0.65); opacity: 1; }
+      54% { transform: scale(1.12); opacity: 1; }
+      64%, 100% { transform: scale(1.28); opacity: 0; }
+    }
+
+    /* Fusée 3 (Centre - Grand bouquet Tricolore + Or) */
+    @keyframes fwRocket3 {
+      0%, 40% { transform: translateY(40px); opacity: 0; }
+      43% { opacity: 1; }
+      52% { transform: translateY(0px); opacity: 1; }
+      53%, 100% { transform: translateY(0px); opacity: 0; }
+    }
+    @keyframes fwBurst3 {
+      0%, 51% { transform: scale(0.15); opacity: 0; }
+      55% { transform: scale(0.75); opacity: 1; }
+      74% { transform: scale(1.18); opacity: 1; }
+      85%, 100% { transform: scale(1.34); opacity: 0; }
+    }
+
+    /* Fusée 4 (Mi-gauche/droite finale - Or/Blanc) */
+    @keyframes fwRocket4 {
+      0%, 56% { transform: translateY(38px); opacity: 0; }
+      59% { opacity: 1; }
+      67% { transform: translateY(0px); opacity: 1; }
+      68%, 100% { transform: translateY(0px); opacity: 0; }
+    }
+    @keyframes fwBurst4 {
+      0%, 66% { transform: scale(0.15); opacity: 0; }
+      70% { transform: scale(0.7); opacity: 1; }
+      83% { transform: scale(1.12); opacity: 1; }
+      92%, 100% { transform: scale(1.26); opacity: 0; }
+    }
+
+    /* === FETE : halloween === */
+    /* Les petits monstres arrivent de la gauche et toquent à la porte à droite */
+    #island.evt-playing .hw-door-group {
+      transform-origin: 189px 48px;
+      animation: hwDoorSequence 4.5s ease-in-out forwards;
+    }
+    #island.evt-playing .hw-door-glow {
+      animation: hwDoorGlow 4.5s ease-in-out forwards;
+    }
+    #island.evt-playing .hw-monsters-parade {
+      animation: hwMonstersWalk 4.5s cubic-bezier(0.25, 0.85, 0.35, 1) forwards;
+    }
+    #island.evt-playing .hw-monster-hop-1 {
+      animation: hwHop 0.38s ease-in-out 5;
+      animation-delay: 0.3s;
+    }
+    #island.evt-playing .hw-monster-hop-2 {
+      animation: hwHop 0.38s ease-in-out 5;
+      animation-delay: 0.42s;
+    }
+    #island.evt-playing .hw-monster-float {
+      animation: hwFloat 0.85s ease-in-out infinite;
+    }
+    #island.evt-playing .hw-knock-1 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hwKnock1 4.5s ease-out forwards;
+    }
+    #island.evt-playing .hw-knock-2 {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: hwKnock2 4.5s ease-out forwards;
+    }
+
+    @keyframes hwMonstersWalk {
+      0%, 7% { transform: translateX(-110px); }
+      49%, 100% { transform: translateX(68px); }
+    }
+    @keyframes hwHop {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes hwFloat {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes hwKnock1 {
+      0%, 50% { opacity: 0; transform: scale(0.4); }
+      53% { opacity: 1; transform: scale(1.1); }
+      58%, 100% { opacity: 0; transform: scale(1.25); }
+    }
+    @keyframes hwKnock2 {
+      0%, 60% { opacity: 0; transform: scale(0.4); }
+      63% { opacity: 1; transform: scale(1.1); }
+      69%, 100% { opacity: 0; transform: scale(1.25); }
+    }
+    @keyframes hwDoorSequence {
+      0%, 50% { transform: translateX(0); }
+      52% { transform: translateX(1.8px); }
+      54% { transform: translateX(-1.4px); }
+      56% { transform: translateX(0); }
+      62% { transform: translateX(1.8px); }
+      64% { transform: translateX(-1.4px); }
+      66%, 100% { transform: translateX(0); }
+    }
+    @keyframes hwDoorGlow {
+      0%, 67% { opacity: 0; }
+      74%, 86% { opacity: 1; }
+      95%, 100% { opacity: 0; }
+    }
+
+    /* === FETE : saint-valentin === */
+    /* Rencontre au centre sous ambiance rose */
+    #island.evt-playing .val-left-move {
+      animation: valLeftWalk 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #island.evt-playing .val-right-move {
+      animation: valRightWalk 4.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+    #island.evt-playing .val-walk-bob {
+      animation: valWalkBob 0.36s ease-in-out 4;
+      animation-delay: 0.42s;
+    }
+    #island.evt-playing .val-walk-bob-r {
+      animation: valWalkBob 0.36s ease-in-out 4;
+      animation-delay: 0.52s;
+    }
+    #island.evt-playing .sv-main-heart {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: svHeartPop 4.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+    #island.evt-playing .sv-mini-hearts {
+      animation: svMiniHearts 4.5s ease-out forwards;
+    }
+    #island.evt-playing .sv-bg-heart-1 {
+      animation: svFloatUp 2.6s ease-in-out 0.3s infinite;
+    }
+    #island.evt-playing .sv-bg-heart-2 {
+      animation: svFloatUp 2.9s ease-in-out 0.9s infinite;
+    }
+
+    @keyframes valLeftWalk {
+      0%, 10% { transform: translateX(-25px); opacity: 1; }
+      42%, 84% { transform: translateX(92px); opacity: 1; }
+      100% { transform: translateX(92px); opacity: 0; }
+    }
+    @keyframes valRightWalk {
+      0%, 10% { transform: translateX(235px); opacity: 1; }
+      42%, 84% { transform: translateX(118px); opacity: 1; }
+      100% { transform: translateX(118px); opacity: 0; }
+    }
+    @keyframes valWalkBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes svHeartPop {
+      0%, 41% { opacity: 0; transform: scale(0.2) translateY(6px); }
+      49% { opacity: 1; transform: scale(1.18) translateY(0px); }
+      59% { opacity: 1; transform: scale(0.95) translateY(-1px); }
+      69% { opacity: 1; transform: scale(1.14) translateY(-2px); }
+      84% { opacity: 1; transform: scale(1) translateY(-1px); }
+      94%, 100% { opacity: 0; transform: scale(0.6) translateY(-4px); }
+    }
+    @keyframes svMiniHearts {
+      0%, 45% { opacity: 0; transform: translateY(5px); }
+      55%, 84% { opacity: 1; transform: translateY(-3px); }
+      94%, 100% { opacity: 0; transform: translateY(-8px); }
+    }
+    @keyframes svFloatUp {
+      0% { transform: translateY(10px); opacity: 0; }
+      25% { opacity: 0.65; }
+      80% { opacity: 0.55; }
+      100% { transform: translateY(-24px); opacity: 0; }
+    }
+
+    /* === FETE : musique === */
+    /* L'orchestre qui défile de gauche à droite */
+    #island.evt-playing .music-parade-track {
+      animation: musicParadeAcross 4.5s linear forwards;
+    }
+    #island.evt-playing .fm-march-1 {
+      animation: fmMarchBounce 0.36s ease-in-out infinite;
+    }
+    #island.evt-playing .fm-march-2 {
+      animation: fmMarchBounce 0.36s ease-in-out 0.12s infinite;
+    }
+    #island.evt-playing .fm-march-3 {
+      animation: fmMarchBounce 0.36s ease-in-out 0.24s infinite;
+    }
+    #island.evt-playing .fm-note-1 {
+      animation: fmNoteFloat 0.9s ease-out infinite;
+    }
+    #island.evt-playing .fm-note-2 {
+      animation: fmNoteFloat 0.9s ease-out 0.3s infinite;
+    }
+    #island.evt-playing .fm-note-3 {
+      animation: fmNoteFloat 0.9s ease-out 0.6s infinite;
+    }
+    #island.evt-playing .fm-eq-bar {
+      transform-box: fill-box;
+      transform-origin: bottom center;
+      animation: fmEqPulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes musicParadeAcross {
+      0%, 8% { transform: translateX(-115px); }
+      88%, 100% { transform: translateX(235px); }
+    }
+    @keyframes fmMarchBounce {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-3.5px); }
+    }
+    @keyframes fmNoteFloat {
+      0% { transform: translate(0px, 4px) scale(0.75); opacity: 0; }
+      25% { opacity: 1; }
+      85% { opacity: 0.9; }
+      100% { transform: translate(-8px, -11px) scale(1.05); opacity: 0; }
+    }
+    @keyframes fmEqPulse {
+      0% { transform: scaleY(0.4); }
+      100% { transform: scaleY(1); }
+    }
 
 /* ---------------- island ---------------- */
 #island {

@@ -2746,7 +2746,8 @@ island.addEventListener("click", (e) => {
       invoke("copy_text", { text: d.link });
     }
   } else if (v === "shot" && S.current) {
-    invoke("open_screenshot", { path: S.current.data.path || null });
+    invoke("open_screenshot", { path: S.current.data.path || null })
+      .catch((err) => pushTransient("alert", { app: "Capture", title: "Ouverture impossible", body: String(err) }, 5000));
     dismiss();
   } else if (v === "alert" || v === "charge") {
     const act = S.current && S.current.data.onClick;

@@ -560,7 +560,10 @@ fn open_screenshot(path: Option<String>) -> Result<(), String> {
     let dir = screenshot::shots_dir();
     match path {
         Some(p) if std::path::Path::new(&p).starts_with(&dir) && std::path::Path::new(&p).exists() => screenshot::open_in_paint(&p),
-        _ => shell_open(&dir.to_string_lossy()),
+        other => {
+            log(&format!("ouverture de la capture : fichier introuvable ({other:?}), ouverture du dossier"));
+            shell_open(&dir.to_string_lossy())
+        }
     }
 }
 

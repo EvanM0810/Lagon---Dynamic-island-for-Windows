@@ -113,9 +113,16 @@ fn newest_since(t: std::time::SystemTime) -> Option<PathBuf> {
 pub fn open_in_paint(path: &str) -> Result<(), String> {
     use windows::core::HSTRING;
     use windows::Win32::UI::Shell::ShellExecuteW;
-    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    use windows::Win32::UI::WindowsAndMessaging::{AllowSetForegroundWindow, ASFW_ANY, SW_SHOWNORMAL};
+    // L'île ne prend jamais le focus : sans cette autorisation, Windows laisse la fenêtre qui s'ouvre
+    // derrière les autres (elle clignote dans la barre des tâches, « il ne se passe rien »).
+    unsafe {
+        let _ = AllowSetForegroundWindow(ASFW_ANY);
+    }
     let r = unsafe { ShellExecuteW(None, &HSTRING::from("open"), &HSTRING::from("mspaint.exe"), &HSTRING::from(format!("\"{path}\"")), None, SW_SHOWNORMAL) };
-    if r.0 as isize > 32 { Ok(()) } else { crate::shell_open(path) }
+    let code = r.0 as isize;
+    crate::log(&format!("ouverture de la capture dans Paint : code {code} ({path})"));
+    if code > 32 { Ok(()) } else { crate::shell_open(path) }
 }
 
 fn clipboard_signature() -> Option<(usize, usize, u64)> {

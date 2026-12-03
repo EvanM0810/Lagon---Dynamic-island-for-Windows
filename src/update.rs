@@ -15,9 +15,9 @@ use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
 const REPO: &str = "EvanM0810/Lagon---Dynamic-island-for-windows";
-/// Désactivé tant qu'aucune version n'est publiée sur le dépôt de Lagon : passer à `true` à la première Release
-/// (elle doit contenir Lagon.exe et Lagon.exe.sha256). Les versions du projet d'origine ne sont jamais proposées.
-const UPDATES_ENABLED: bool = false;
+/// Chaque Release du dépôt de Lagon doit contenir Lagon.exe et Lagon.exe.sha256. Tant qu'aucune n'est publiée,
+/// la vérification reçoit un 404 et ne fait rien. Les versions du projet d'origine ne sont jamais proposées.
+const UPDATES_ENABLED: bool = true;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
 #[derive(Clone, Serialize, Debug, PartialEq)]

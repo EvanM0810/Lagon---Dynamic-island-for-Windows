@@ -1,6 +1,6 @@
 //! Mises à jour. Au premier lancement de la journée, l'île regarde la dernière version publiée dans les
 //! Releases GitHub du projet. S'il y en a une plus récente, elle la propose avec ses nouveautés. Si on accepte :
-//! téléchargement de WowIsland.exe, vérification du SHA-256 publié avec, remplacement de l'exe en place
+//! téléchargement de Lagon.exe, vérification du SHA-256 publié avec, remplacement de l'exe en place
 //! (Windows permet de renommer un exe en cours d'exécution), puis relance sur la nouvelle version.
 //!
 //! Seul api.github.com / github.com est contacté, sans rien envoyer d'autre que la requête elle-même.
@@ -14,8 +14,9 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-const REPO: &str = "Belius303/wowisland";
-/// Version personnelle : les versions du projet d'origine ne doivent pas remplacer notre exe.
+const REPO: &str = "EvanM0810/Lagon---Dynamic-island-for-windows";
+/// Désactivé tant qu'aucune version n'est publiée sur le dépôt de Lagon : passer à `true` à la première Release
+/// (elle doit contenir Lagon.exe et Lagon.exe.sha256). Les versions du projet d'origine ne sont jamais proposées.
 const UPDATES_ENABLED: bool = false;
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
@@ -174,14 +175,16 @@ pub fn check() -> Result<Option<Update>, String> {
         return Ok(None);
     }
     let url = format!("https://api.github.com/repos/{REPO}/releases/latest");
-    let r: serde_json::Value = crate::http()
-        .get(&url)
-        .set("Accept", "application/vnd.github+json")
-        .timeout(Duration::from_secs(15))
-        .call()
-        .map_err(|e| e.to_string())?
-        .into_json()
-        .map_err(|e| e.to_string())?;
+    let resp = match crate::http().get(&url).set("Accept", "application/vnd.github+json").timeout(Duration::from_secs(15)).call() {
+        Ok(r) => r,
+        // aucune version publiée sur le dépôt : ce n'est pas une erreur
+        Err(ureq::Error::Status(404, _)) => {
+            *FOUND.lock() = None;
+            return Ok(None);
+        }
+        Err(e) => return Err(e.to_string()),
+    };
+    let r: serde_json::Value = resp.into_json().map_err(|e| e.to_string())?;
     let tag = r["tag_name"].as_str().unwrap_or_default().to_string();
     if tag.is_empty() || r["draft"].as_bool() == Some(true) || r["prerelease"].as_bool() == Some(true) || !newer(&tag, VERSION) {
         *FOUND.lock() = None;
@@ -194,8 +197,8 @@ pub fn check() -> Result<Option<Update>, String> {
             u.starts_with(&prefix).then(|| (u.to_string(), a["size"].as_u64().unwrap_or(0)))
         })
     };
-    let (Some((exe_url, size)), Some((sha_url, _))) = (asset("WowIsland.exe"), asset("WowIsland.exe.sha256")) else {
-        return Err(format!("{tag} : WowIsland.exe ou son SHA-256 manque dans la version"));
+    let (Some((exe_url, size)), Some((sha_url, _))) = (asset("Lagon.exe"), asset("Lagon.exe.sha256")) else {
+        return Err(format!("{tag} : Lagon.exe ou son SHA-256 manque dans la version"));
     };
     let mut notes = parse_notes(r["body"].as_str().unwrap_or_default(), crate::config::lang() == "fr");
     let more = notes.len().saturating_sub(4);
@@ -265,7 +268,7 @@ fn download_and_swap(app: &AppHandle) -> Result<PathBuf, String> {
     let dir = exe.parent().map(|d| d.display().to_string()).unwrap_or_default();
     progress(app, "download", 0, "");
 
-    // SHA-256 publié avec la version : « <hash>  WowIsland.exe »
+    // SHA-256 publié avec la version : « <hash>  Lagon.exe »
     let sha = crate::http().get(&u.sha_url).timeout(Duration::from_secs(20)).call().map_err(|e| e.to_string())?.into_string().map_err(|e| e.to_string())?;
     let want = sha.split_whitespace().next().unwrap_or_default().to_lowercase();
     if want.len() != 64 || !want.chars().all(|c| c.is_ascii_hexdigit()) {

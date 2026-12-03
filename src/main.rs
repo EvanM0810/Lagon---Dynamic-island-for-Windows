@@ -46,7 +46,7 @@ pub fn shell_open(target: &str) -> Result<(), String> {
 
 /// Client HTTPS partagé (TLS natif de Windows).
 pub fn http() -> ureq::Agent {
-    let mut b = ureq::AgentBuilder::new().user_agent("WowIsland/0.1").timeout_connect(std::time::Duration::from_secs(6));
+    let mut b = ureq::AgentBuilder::new().user_agent("Lagon/0.1").timeout_connect(std::time::Duration::from_secs(6));
     if let Ok(tls) = native_tls::TlsConnector::new() {
         b = b.tls_connector(std::sync::Arc::new(tls));
     }

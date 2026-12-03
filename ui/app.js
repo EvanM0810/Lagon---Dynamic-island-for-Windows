@@ -3497,7 +3497,7 @@ function updateAction(a) {
   if (!it || it !== S.current) return;
   const d = it.data;
   if (a === "later") return dismiss();
-  if (a === "page") return invoke("open_url", { url: d.page || "https://github.com/Belius303/wowisland/releases/latest" });
+  if (a === "page") return invoke("open_url", { url: d.page || "https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest" });
   if (a === "go") {
     Object.assign(d, { state: "download", pct: 0, msg: "" });
     it.ms = 600000; // pas de fermeture automatique pendant le téléchargement
@@ -3531,7 +3531,7 @@ invoke("update_pending").then((p) => {
       title: `Mis à jour en version ${p.version}`,
       body: "Clique pour voir les nouveautés.",
       svg: `<div class="up-ic" style="width:30px;height:30px;border-radius:9px">${I.check}</div>`,
-      onClick: () => invoke("open_url", { url: `https://github.com/Belius303/wowisland/releases/tag/v${p.version}` }),
+      onClick: () => invoke("open_url", { url: `https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/tag/v${p.version}` }),
     }, 7000);
   }
   if (p.update) showUpdate(p.update);

@@ -6,6 +6,14 @@
 
 Une île vivante en haut de l'écran : musique et vidéos, notifications, état de Claude Code, boutons de lancement rapide personnalisables.
 
+<p align="center">
+  <img src="docs/media/lagon-demo.gif" alt="Démo de Lagon : musique, presse-papiers, mail, autorisation Claude Code, réglages" width="860">
+</p>
+
+<p align="center">
+  <a href="https://evanm0810.com">Essayer la démo dans ton navigateur</a> · <a href="docs/media/lagon-demo.mp4">Version vidéo (MP4)</a>
+</p>
+
 ## Fonctions principales
 
 - **Musique et vidéos** : titre, pochette, barre de progression, contrôle du lecteur (Spotify et autres).

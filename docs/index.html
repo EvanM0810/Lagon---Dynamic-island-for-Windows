@@ -431,6 +431,7 @@ window.addEventListener("message",e=>{
   else if(d.t==="closeSettings")closeSet();
   else if(d.t==="lang"&&(d.lang==="fr"||d.lang==="en")&&d.lang!==lang){lang=d.lang;setLang(lang)}
   else if(d.t==="term")termLine(d.text,d.cls);
+  else if(d.t==="evt"&&e.source===setFrame.contentWindow){try{frame.contentWindow.postMessage({lagonEvt:{name:d.name,payload:d.payload}},"*")}catch(err){}}
   else if(d.t==="settings"&&e.source===frame.contentWindow){setFrame.src="demo/ui/settings.html?lang="+lang;setWin.classList.add("on");fit()}
 });
 document.getElementById("sim").addEventListener("click",e=>{

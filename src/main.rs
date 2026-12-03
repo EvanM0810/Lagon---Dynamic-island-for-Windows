@@ -666,6 +666,12 @@ struct SettingsDto {
     #[serde(default)]
     island_color: String,
     #[serde(default = "yes")]
+    events: bool,
+    #[serde(default)]
+    events_freq: String,
+    #[serde(default)]
+    events_off: Vec<String>,
+    #[serde(default = "yes")]
     osd: bool,
     #[serde(default)]
     lyrics_compact: bool,
@@ -712,6 +718,9 @@ fn get_settings() -> SettingsDto {
         clock_font: c.clock_font,
         clock_color: c.clock_color,
         island_color: c.island_color,
+        events: c.events,
+        events_freq: c.events_freq,
+        events_off: c.events_off,
         osd: c.osd,
         lyrics_compact: c.lyrics_compact,
         notif_island_only: c.notif_island_only,
@@ -744,6 +753,15 @@ fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
         c.clock_font = clean_font(&s.clock_font);
         c.clock_color = clean_color(&s.clock_color);
         c.island_color = clean_color(&s.island_color);
+        c.events = s.events;
+        c.events_freq = if matches!(s.events_freq.as_str(), "rare" | "normal" | "often") { s.events_freq } else { "normal".into() };
+        c.events_off = s
+            .events_off
+            .into_iter()
+            .map(|k| k.chars().filter(|c| c.is_ascii_alphanumeric()).take(20).collect::<String>().to_ascii_lowercase())
+            .filter(|k| !k.is_empty())
+            .take(20)
+            .collect();
         c.launchers = s
             .launchers
             .into_iter()
@@ -803,7 +821,7 @@ fn remove_gmail(app: AppHandle, email: String) -> Result<(), String> {
 #[tauri::command]
 fn get_ui_config() -> serde_json::Value {
     let c = config::get();
-    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
+    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
 }
 
 #[tauri::command]

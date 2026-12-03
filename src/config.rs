@@ -67,6 +67,12 @@ pub struct Config {
     pub clock_color: String,
     /// Couleur de fond de l'île (« #rrggbb »), vide = noir.
     pub island_color: String,
+    /// Animations de fête de l'île (lapin à Pâques, sapin à Noël…).
+    pub events: bool,
+    /// Fréquence des animations : "rare", "normal" ou "often".
+    pub events_freq: String,
+    /// Événements désactivés (clés : paques, noel, nouvelan, valentin, poisson, travail, musique, fete, halloween).
+    pub events_off: Vec<String>,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
     pub discord_client_id: String,
     /// Secret client Discord chiffré DPAPI.
@@ -118,6 +124,9 @@ impl Default for Config {
             clock_font: String::new(),
             clock_color: String::new(),
             island_color: String::new(),
+            events: true,
+            events_freq: "normal".into(),
+            events_off: vec![],
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),
             discord_refresh_enc: String::new(),

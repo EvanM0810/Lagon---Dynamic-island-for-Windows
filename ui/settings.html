@@ -260,6 +260,12 @@
         <div class="row"><div><div class="t">Couleur de l'heure</div><div class="d">« Auto » garde la couleur d'origine.</div></div><div class="end" style="display:flex;gap:8px;align-items:center"><input type="color" id="clock-color" style="width:38px;height:30px;padding:0;border:none;background:none"><input type="text" id="clock-hex" placeholder="#rrggbb" maxlength="7" title="Code couleur, validé avec Entrée" style="width:82px" autocomplete="off" spellcheck="false"><button class="btn" id="clock-color-auto">Auto</button></div></div>
         <div class="row"><div><div class="t">Aperçu</div></div><div class="end"><span id="clock-prev" data-noi18n style="font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-0.02em">12:34</span></div></div>
       </div>
+      <div class="gh">Événements</div>
+      <div class="box">
+        <div class="row"><div><div class="t">Animations de fête</div><div class="d">Un petit personnage sort de l'île de temps en temps pendant les fêtes (lapin à Pâques, sapin à Noël…). Seulement quand l'île est au repos.</div></div><label class="sw"><input type="checkbox" data-k="events"><span></span></label></div>
+        <div class="row"><div><div class="t">Fréquence</div></div><div class="end"><select id="events-freq"><option value="rare">Rare (toutes les 10 min)</option><option value="normal">Normale (toutes les 3 min)</option><option value="often">Fréquente (toutes les minutes)</option></select></div></div>
+        <div id="events-list"></div>
+      </div>
     </section>
 
     <!-- ======================= Notifications ======================= -->
@@ -479,6 +485,7 @@
   <script src="i18n.js"></script>
   <script src="iconlib.js"></script>
   <script src="clockfont.js"></script>
+  <script src="events.js"></script>
   <script>
     const { invoke } = window.__TAURI__.core;
     const $ = (id) => document.getElementById(id);
@@ -700,6 +707,7 @@
       $("tool-hex").value = s.tool_color || "";
       clockLoad();
       islandLoad();
+      eventsRender();
       renderLaunchers();
       $("music-custom").style.display = s.music_app === "custom" ? "" : "none";
       $("yt-cookies").value = s.yt_cookies || "";
@@ -830,6 +838,23 @@
     $("island-color").addEventListener("change", () => islandSet($("island-color").value));
     $("island-color-auto").addEventListener("click", () => islandSet(""));
     hexField($("island-hex"), () => s.island_color, (v) => islandSet(v));
+
+    /* ---- événements : liste, activation, test ---- */
+    function eventsRender() {
+      const off = new Set(s.events_off || []);
+      $("events-list").innerHTML = LAGON_EVENTS.map((e) => `<div class="row"><div><div class="t"><span data-noi18n style="margin-right:6px">${e.icon}</span>${e.label}</div><div class="d">${e.dates}</div></div><div class="end"><button class="btn" data-see="${e.key}">Voir</button><label class="sw"><input type="checkbox" data-ev="${e.key}"${off.has(e.key) ? "" : " checked"}><span></span></label></div></div>`).join("");
+      $("events-freq").value = ["rare", "normal", "often"].includes(s.events_freq) ? s.events_freq : "normal";
+    }
+    $("events-list").addEventListener("change", async (e) => {
+      const c = e.target.closest("[data-ev]"); if (!c) return;
+      const off = new Set(s.events_off || []); c.checked ? off.delete(c.dataset.ev) : off.add(c.dataset.ev);
+      s.events_off = [...off]; await save();
+    });
+    $("events-list").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-see]"); if (!b) return;
+      try { window.__TAURI__.event.emit("lagon-event-preview", { kind: b.dataset.see }); } catch {}
+    });
+    $("events-freq").addEventListener("change", async () => { s.events_freq = $("events-freq").value; await save(); });
 
     async function save() {
       document.querySelectorAll("[data-k]").forEach((el) => (s[el.dataset.k] = el.checked));

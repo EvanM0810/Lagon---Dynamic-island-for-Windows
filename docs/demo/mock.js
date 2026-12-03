@@ -104,7 +104,7 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", clock_font: "", clock_color: "", island_color: "", accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 
@@ -112,7 +112,7 @@
   var RECTS = [];
   var handlers = {
     get_ui_config: function () {
-      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, spotify: false, lyrics_compact: false,
+      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, spotify: false, lyrics_compact: false,
         launchers: settings.launchers, hidden_tools: ["region", "full", "volume", "grab", "music", "claude"] };
     },
     get_settings: function () { return settings; },
@@ -187,7 +187,9 @@
     if (h) { try { return Promise.resolve(h(args || {})); } catch (e) { return Promise.reject(String(e)); } }
     return Promise.resolve(null);
   }
-  window.__TAURI__ = { core: { invoke: invoke }, event: { listen: listen } };
+  // emit : depuis la fenêtre des réglages, le message est transmis à l'île par la page parente
+  function emitOut(name, payload) { if (IS_SETTINGS) { post({ t: "evt", name: name, payload: payload }); } else { emit(name, payload); } return Promise.resolve(); }
+  window.__TAURI__ = { core: { invoke: invoke }, event: { listen: listen, emit: emitOut } };
 
   /* ---------- survol : à la place de Rust (hit-test sur les zones de l'île) ---------- */
   function inRects(x, y) {
@@ -208,6 +210,7 @@
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (d && d.lagonHover != null && d.lagonHover !== wasIn) { wasIn = !!d.lagonHover; emit("hover", wasIn); }
+    if (d && d.lagonEvt) emit(d.lagonEvt.name, d.lagonEvt.payload);
   });
 
   if (IS_SETTINGS) {

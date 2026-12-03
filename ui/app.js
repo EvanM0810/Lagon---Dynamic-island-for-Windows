@@ -105,6 +105,7 @@ const S = {
   toolColor: "", // couleur commune des icônes de la barre (réglages)
   clockFont: "", clockColor: "", // police et couleur de l'heure (réglages)
   islandColor: "", // couleur de fond de l'île (réglages), "" = noir
+  events: true, eventsFreq: "normal", eventsOff: [], evtNext: null, evtBusy: false, // animations de fête (réglages)
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -382,6 +383,66 @@ function applyIslandColor() {
     st.setProperty("--fg3", "rgba(0, 0, 0, 0.4)"); st.setProperty("--line", "rgba(0, 0, 0, 0.14)");
   } else ["--fg", "--fg2", "--fg3", "--line"].forEach((p) => st.removeProperty(p));
 }
+/* ---------- animations de fête : un petit personnage sort de l'île de temps en temps ---------- */
+const EVT_EVERY = { rare: 600, normal: 180, often: 60 }; // secondes, en moyenne
+function evtSchedule(first) {
+  const base = (EVT_EVERY[S.eventsFreq] || 180) * 1000;
+  S.evtNext = Date.now() + (first ? 12000 + Math.random() * 18000 : base * (0.6 + Math.random() * 0.8));
+}
+function evtTick() {
+  if (!S.events || S.evtBusy || !window.activeEvents) return;
+  if (S.evtNext == null) return evtSchedule(true);
+  if (Date.now() < S.evtNext) return;
+  if (S.view !== "idle") { S.evtNext = Date.now() + 15000; return; } // l'île est occupée : on réessaie un peu plus tard
+  const today = activeEvents(new Date()).filter((e) => !S.eventsOff.includes(e.key));
+  evtSchedule(false);
+  if (today.length) evtPlay(today[Math.floor(Math.random() * today.length)]);
+}
+setInterval(evtTick, 5000);
+function evtPlay(ev) {
+  if (S.evtBusy || !ev || !["idle", "compact"].includes(S.view)) return;
+  const host = $("evt"), isl = $("island");
+  if (!host || !isl) return;
+  S.evtBusy = true;
+  host.style.top = Math.round(isl.getBoundingClientRect().bottom) + "px";
+  const anims = [], nodes = [];
+  const mk = (txt, size, dx) => {
+    const el = document.createElement("span");
+    el.className = "evt-s"; el.textContent = txt;
+    el.style.fontSize = size + "px"; el.style.left = `calc(50% + ${dx}px)`; el.style.marginLeft = -size / 2 + "px";
+    host.appendChild(el); nodes.push(el); return el;
+  };
+  // personnage principal + deux acolytes : ils sortent de l'île, sautillent, puis y retournent
+  [[ev.sprites[0], 30, 0, 0, 10], [ev.sprites[1], 22, -36, 260, 6], [ev.sprites[2], 22, 36, 480, 6]].forEach(([txt, size, dx, delay, hop]) => {
+    const up = -size - 8, el = mk(txt, size, dx);
+    const k = (o, y, r = 0, s = 1, op = 1) => ({ offset: o, opacity: op, transform: `translateY(${y}px) rotate(${r}deg) scale(${s})`, easing: "ease-out" });
+    anims.push(el.animate([
+      k(0, up, 0, 0.6, 0), k(0.1, 3, 0, 1.04), k(0.15, 0), k(0.25, -hop, -9), k(0.33, 0), k(0.43, -hop, 9), k(0.51, 0),
+      k(0.62, -hop * 0.8, -6), k(0.7, 0), k(0.86, 0), k(0.96, up, 0, 0.6, 1), k(1, up, 0, 0.6, 0),
+    ], { duration: 5200 - delay * 0.5, delay, fill: "both" }));
+  });
+  // petites choses qui tombent doucement
+  const fall = ev.fall || [];
+  for (let i = 0; i < 8 && fall.length; i++) {
+    const size = 11 + Math.random() * 6, dx = (Math.random() - 0.5) * 150, drift = (Math.random() - 0.5) * 30, fallY = 55 + Math.random() * 45;
+    const el = mk(fall[i % fall.length], size, dx);
+    anims.push(el.animate([
+      { opacity: 0, transform: "translateY(-12px) rotate(0deg)" },
+      { opacity: 1, offset: 0.2, transform: `translateY(${fallY * 0.25}px) rotate(${drift}deg)` },
+      { opacity: 0, transform: `translate(${drift}px, ${fallY}px) rotate(${drift * 3}deg)` },
+    ], { duration: 2400 + Math.random() * 1400, delay: 500 + Math.random() * 3000, easing: "ease-in", fill: "both" }));
+  }
+  let done = false;
+  const end = () => { if (done) return; done = true; clearInterval(watch); anims.forEach((a) => { try { a.cancel(); } catch {} }); nodes.forEach((n) => n.remove()); S.evtBusy = false; };
+  // l'île s'ouvre ou se cache : on range tout de suite
+  const watch = setInterval(() => { if (!["idle", "compact"].includes(S.view)) end(); }, 200);
+  Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(end);
+}
+listen("lagon-event-preview", (e) => {
+  const ev = window.LAGON_EVENTS && LAGON_EVENTS.find((x) => x.key === (e.payload && e.payload.kind));
+  if (ev) evtPlay(ev);
+});
+
 function textWidth(t, cap = 250) {
   if (!t) return 0;
   measureCtx.font = '600 12.5px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
@@ -3231,6 +3292,10 @@ async function loadUiConfig() {
       applyClockStyle();
       S.islandColor = c.island_color || "";
       applyIslandColor();
+      S.events = c.events !== false;
+      S.eventsFreq = c.events_freq || "normal";
+      S.eventsOff = c.events_off || [];
+      S.evtNext = null; // la fréquence a pu changer : on replanifie
       renderLaunchers(c.launchers || []);
       const mb = document.querySelector('[data-tool="music"]');
       if (mb) mb.title = S.musicApp ? "Ouvrir ton appli de musique" : "Ma musique";

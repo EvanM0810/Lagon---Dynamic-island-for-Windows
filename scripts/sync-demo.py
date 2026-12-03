@@ -10,7 +10,7 @@ root = pathlib.Path(__file__).resolve().parent.parent
 src, dst = root / "ui", root / "docs" / "demo" / "ui"
 dst.mkdir(parents=True, exist_ok=True)
 
-for name in ["app.js", "style.css", "i18n.js", "i18n-en.js", "icons.js", "iconlib.js", "logo.png"]:
+for name in ["app.js", "style.css", "i18n.js", "i18n-en.js", "icons.js", "iconlib.js", "clockfont.js", "logo.png"]:
     shutil.copyfile(src / name, dst / name)
 
 tag = '<script src="../mock.js"></script>\n  '

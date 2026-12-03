@@ -103,6 +103,7 @@ const S = {
   showTimer: false, // bouton minuteur (option des réglages)
   musicApp: "", // appli ouverte par « Ma musique » (réglages)
   toolColor: "", // couleur commune des icônes de la barre (réglages)
+  clockFont: "", clockColor: "", // police et couleur de l'heure (réglages)
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -354,6 +355,19 @@ function compactLabel() {
   return (m.duration > 0 ? m.title : m.artist || m.title) || "";
 }
 const measureCtx = document.createElement("canvas").getContext("2d");
+/* largeur de l'heure du compact, dans la police choisie (sinon l'île serait trop étroite ou trop large) */
+function timeWidth(t) {
+  const f = window.clockFontCss ? clockFontCss(S.clockFont) : "";
+  measureCtx.font = `600 12.5px ${f || '"Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif'}`;
+  return Math.ceil(measureCtx.measureText(t).width) + 2;
+}
+/* police et couleur de l'heure : variables CSS lues par .clock, .i-time et .clock-chip */
+function applyClockStyle() {
+  const st = document.documentElement.style;
+  const f = window.clockFontCss ? clockFontCss(S.clockFont) : "";
+  if (f) st.setProperty("--clock-font", f); else st.removeProperty("--clock-font");
+  if (/^#[0-9a-f]{6}$/i.test(S.clockColor || "")) st.setProperty("--clock-color", S.clockColor); else st.removeProperty("--clock-color");
+}
 function textWidth(t, cap = 250) {
   if (!t) return 0;
   measureCtx.font = '600 12.5px "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif';
@@ -1996,7 +2010,7 @@ function idleInfo() {
 function idleSize() {
   const { time, groups, count } = idleInfo();
   if (!count) return [124, 30, 15];
-  const w = 12 + textWidth(time) + 12 + 16 + (groups.length - 1) * 10 + 5 + textWidth(String(count)) + 10;
+  const w = 12 + timeWidth(time) + 12 + 16 + (groups.length - 1) * 10 + 5 + textWidth(String(count)) + 10;
   return [Math.round(Math.max(124, w)), 30, 15];
 }
 function renderIdle() {
@@ -3198,6 +3212,9 @@ async function loadUiConfig() {
       S.showTimer = !!c.show_timer;
       S.musicApp = c.music_app || "";
       S.toolColor = c.tool_color || "";
+      S.clockFont = c.clock_font || "";
+      S.clockColor = c.clock_color || "";
+      applyClockStyle();
       renderLaunchers(c.launchers || []);
       const mb = document.querySelector('[data-tool="music"]');
       if (mb) mb.title = S.musicApp ? "Ouvrir ton appli de musique" : "Ma musique";

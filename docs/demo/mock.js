@@ -104,7 +104,7 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 
@@ -112,7 +112,7 @@
   var RECTS = [];
   var handlers = {
     get_ui_config: function () {
-      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", spotify: false, lyrics_compact: false,
+      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, spotify: false, lyrics_compact: false,
         launchers: settings.launchers, hidden_tools: ["region", "full", "volume", "grab", "music", "claude"] };
     },
     get_settings: function () { return settings; },

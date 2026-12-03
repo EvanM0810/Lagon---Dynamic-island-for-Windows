@@ -486,6 +486,12 @@ fn clean_color(c: &str) -> String {
     if c.len() == 7 && c.starts_with('#') && c[1..].chars().all(|x| x.is_ascii_hexdigit()) { c.to_ascii_lowercase() } else { String::new() }
 }
 
+/// Nom de police : une clé ou le nom d'une police installée (lettres, chiffres, espace, . _ -), 40 caractères au plus.
+fn clean_font(f: &str) -> String {
+    let f: String = f.trim().chars().filter(|c| c.is_alphanumeric() || matches!(c, ' ' | '.' | '_' | '-')).take(40).collect();
+    f.trim().to_string()
+}
+
 /// Ouvre une appli (fichier .exe ou .lnk existant) ou un lien https choisi dans les réglages. Rien d'autre.
 fn launch_target(target: &str) -> Result<(), String> {
     let t = target.trim().trim_matches('"');
@@ -653,6 +659,10 @@ struct SettingsDto {
     launchers: Vec<config::Launcher>,
     #[serde(default)]
     tool_color: String,
+    #[serde(default)]
+    clock_font: String,
+    #[serde(default)]
+    clock_color: String,
     #[serde(default = "yes")]
     osd: bool,
     #[serde(default)]
@@ -697,6 +707,8 @@ fn get_settings() -> SettingsDto {
         music_custom: c.music_custom,
         launchers: c.launchers,
         tool_color: c.tool_color,
+        clock_font: c.clock_font,
+        clock_color: c.clock_color,
         osd: c.osd,
         lyrics_compact: c.lyrics_compact,
         notif_island_only: c.notif_island_only,
@@ -726,6 +738,8 @@ fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
         c.music_app = s.music_app;
         c.music_custom = s.music_custom.trim().to_string();
         c.tool_color = clean_color(&s.tool_color);
+        c.clock_font = clean_font(&s.clock_font);
+        c.clock_color = clean_color(&s.clock_color);
         c.launchers = s
             .launchers
             .into_iter()
@@ -785,7 +799,7 @@ fn remove_gmail(app: AppHandle, email: String) -> Result<(), String> {
 #[tauri::command]
 fn get_ui_config() -> serde_json::Value {
     let c = config::get();
-    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
+    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
 }
 
 #[tauri::command]

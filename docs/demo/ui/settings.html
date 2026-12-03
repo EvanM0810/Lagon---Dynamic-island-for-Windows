@@ -211,6 +211,13 @@
         <div class="row"><div><div class="t">Volume et luminosité dans l'île</div><div class="d">Les touches volume s'affichent dans l'île (à la place du cadre Windows).</div></div><label class="sw"><input type="checkbox" data-k="osd"><span></span></label></div>
         <div class="row"><div><div class="t">Paroles dans l'île compacte</div><div class="d">Affiche la ligne en cours à la place du titre (si les paroles existent).</div></div><label class="sw"><input type="checkbox" data-k="lyrics_compact"><span></span></label></div>
       </div>
+      <div class="gh">Heure</div>
+      <div class="box">
+        <div class="row"><div><div class="t">Police de l'heure</div><div class="d">L'heure affichée dans l'île. Choisis un style, ou une police installée sur ton PC.</div></div><div class="end"><select id="clock-font"><option value="">Par défaut</option><option value="mono">Machine</option><option value="serif">Classique</option><option value="techno">Techno</option><option value="script">Écriture</option><option value="black">Épais</option><option value="__custom">Autre police…</option></select></div></div>
+        <div class="row" id="clock-custom-row" style="display:none"><div><div class="t">Nom de la police</div><div class="d">Exactement comme dans Windows (Paramètres → Polices), validé avec Entrée.</div></div><div class="end"><input type="text" id="clock-font-custom" placeholder="Ex. : Comic Sans MS" maxlength="40" style="width:170px" autocomplete="off" spellcheck="false"></div></div>
+        <div class="row"><div><div class="t">Couleur de l'heure</div><div class="d">« Auto » garde la couleur d'origine.</div></div><div class="end" style="display:flex;gap:8px;align-items:center"><input type="color" id="clock-color" style="width:38px;height:30px;padding:0;border:none;background:none"><input type="text" id="clock-hex" placeholder="#rrggbb" maxlength="7" title="Code couleur, validé avec Entrée" style="width:82px" autocomplete="off" spellcheck="false"><button class="btn" id="clock-color-auto">Auto</button></div></div>
+        <div class="row"><div><div class="t">Aperçu</div></div><div class="end"><span id="clock-prev" data-noi18n style="font-size:26px;font-weight:300;font-variant-numeric:tabular-nums;letter-spacing:-0.02em">12:34</span></div></div>
+      </div>
       <div class="gh">Mises à jour</div>
       <div class="box">
         <div class="row"><div><div class="t">Version <span id="app-ver">…</span></div><div class="d" id="upd-msg">Les nouveautés de chaque version sont sur GitHub.</div></div><div class="end"><button class="btn" id="upd-check">Chercher une mise à jour</button></div></div>
@@ -460,6 +467,7 @@
   <script src="i18n-en.js"></script>
   <script src="i18n.js"></script>
   <script src="iconlib.js"></script>
+  <script src="clockfont.js"></script>
   <script>
     const { invoke } = window.__TAURI__.core;
     const $ = (id) => document.getElementById(id);
@@ -679,6 +687,7 @@
       $("music-custom").value = s.music_custom || "";
       $("tool-color").value = s.tool_color || "#ffffff";
       $("tool-hex").value = s.tool_color || "";
+      clockLoad();
       renderLaunchers();
       $("music-custom").style.display = s.music_app === "custom" ? "" : "none";
       $("yt-cookies").value = s.yt_cookies || "";
@@ -754,6 +763,39 @@
     $("tool-color-auto").addEventListener("click", async () => { s.tool_color = ""; $("tool-color").value = "#ffffff"; $("tool-hex").value = ""; renderLaunchers(); await save(); });
     hexField($("tool-hex"), () => s.tool_color, async (v) => { s.tool_color = v; $("tool-color").value = v; renderLaunchers(); await save(); });
     $("launcher-add").addEventListener("click", () => { (s.launchers = s.launchers || []).push({ name: "", target: "", icon: "", color: "" }); renderLaunchers(); });
+    /* ---- heure : police + couleur ---- */
+    function clockPreview() {
+      const p = $("clock-prev"), f = clockFontCss(s.clock_font);
+      p.style.fontFamily = f || "inherit";
+      p.style.color = s.clock_color || "inherit";
+      const d = new Date(); p.textContent = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+    }
+    function clockLoad() {
+      const f = s.clock_font || "", known = Object.prototype.hasOwnProperty.call(CLOCK_FONTS, f);
+      $("clock-font").value = known ? f : "__custom";
+      $("clock-custom-row").style.display = known ? "none" : "";
+      $("clock-font-custom").value = known ? "" : f;
+      $("clock-color").value = s.clock_color || "#ffffff";
+      $("clock-hex").value = s.clock_color || "";
+      clockPreview();
+    }
+    $("clock-font").addEventListener("change", async () => {
+      const v = $("clock-font").value;
+      if (v === "__custom") { $("clock-custom-row").style.display = ""; $("clock-font-custom").focus(); return; }
+      $("clock-custom-row").style.display = "none";
+      s.clock_font = v; clockPreview(); await save();
+    });
+    const clockCustomApply = async () => {
+      const v = clockFontCss($("clock-font-custom").value) ? $("clock-font-custom").value.replace(/[^\p{L}\p{N} ._-]/gu, "").trim().slice(0, 40) : "";
+      if (!v || v === s.clock_font) return;
+      $("clock-font-custom").value = v; s.clock_font = v; clockPreview(); await save();
+    };
+    $("clock-font-custom").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); clockCustomApply(); } });
+    $("clock-font-custom").addEventListener("change", clockCustomApply);
+    $("clock-color").addEventListener("change", async () => { s.clock_color = $("clock-color").value; $("clock-hex").value = s.clock_color; clockPreview(); await save(); });
+    $("clock-color-auto").addEventListener("click", async () => { s.clock_color = ""; $("clock-color").value = "#ffffff"; $("clock-hex").value = ""; clockPreview(); await save(); });
+    hexField($("clock-hex"), () => s.clock_color, async (v) => { s.clock_color = v; $("clock-color").value = v; clockPreview(); await save(); });
+
     async function save() {
       document.querySelectorAll("[data-k]").forEach((el) => (s[el.dataset.k] = el.checked));
       s.hidden_tools = [...document.querySelectorAll("[data-tool-k]")].filter((el) => !el.checked).map((el) => el.dataset.toolK);

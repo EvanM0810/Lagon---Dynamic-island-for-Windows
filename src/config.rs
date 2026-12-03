@@ -61,6 +61,10 @@ pub struct Config {
     pub launchers: Vec<Launcher>,
     /// Couleur commune des icônes de la barre d'outils (« #rrggbb »), vide = couleurs d'origine.
     pub tool_color: String,
+    /// Police de l'heure : "" (d'origine), une clé (mono, serif, techno, script, black) ou le nom d'une police installée.
+    pub clock_font: String,
+    /// Couleur de l'heure (« #rrggbb »), vide = couleur d'origine.
+    pub clock_color: String,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
     pub discord_client_id: String,
     /// Secret client Discord chiffré DPAPI.
@@ -109,6 +113,8 @@ impl Default for Config {
             music_custom: String::new(),
             launchers: vec![],
             tool_color: String::new(),
+            clock_font: String::new(),
+            clock_color: String::new(),
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),
             discord_refresh_enc: String::new(),

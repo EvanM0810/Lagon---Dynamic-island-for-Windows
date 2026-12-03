@@ -295,7 +295,7 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 
 .x-home { flex-direction: column; padding-left: 2px; }
 .x-home-top { display: flex; align-items: baseline; justify-content: flex-start; gap: 12px; height: 56px; }
-.clock { font-family: "Segoe UI Variable Display", "Segoe UI", sans-serif; font-size: 40px; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.clock { font-family: var(--clock-font, "Segoe UI Variable Display", "Segoe UI", sans-serif); color: var(--clock-color, inherit); font-size: 40px; font-weight: 300; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
 .date { font-size: 14px; color: var(--fg2); text-transform: capitalize; }
 
 .x-timerpick .tp-title { font-size: 13px; color: var(--fg2); margin: 0 0 10px 2px; }
@@ -329,7 +329,7 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 }
 .chip.show { display: flex; }
 .chip svg { width: 15px; height: 15px; }
-.clock-chip { display: flex; background: none; color: var(--fg2); padding-right: 2px; font-weight: 500; }
+.clock-chip { display: flex; background: none; font-family: var(--clock-font, inherit); color: var(--clock-color, var(--fg2)); padding-right: 2px; font-weight: 500; }
 .timer-chip { color: var(--orange); background: rgba(255, 159, 10, 0.15); }
 .timer-chip:hover { background: rgba(255, 69, 58, 0.25); color: #ff6961; }
 
@@ -540,7 +540,7 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 /* ---------------- au repos : heure + notifs en attente ---------------- */
 [data-view="idle"] { display: flex; align-items: center; justify-content: center; height: 30px; padding: 0 10px; }
 [data-view="idle"].has-n { justify-content: space-between; padding: 0 9px 0 12px; }
-.i-time { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; color: var(--fg); }
+.i-time { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: 0.01em; font-family: var(--clock-font, inherit); color: var(--clock-color, var(--fg)); }
 .i-notifs { display: flex; align-items: center; }
 .i-notifs:empty { display: none; }
 .i-ic { width: 16px; height: 16px; border-radius: 4.5px; object-fit: cover; margin-left: -6px; box-shadow: 0 0 0 1.5px #000; flex: none; }

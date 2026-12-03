@@ -6,6 +6,10 @@
 
 Une île vivante en haut de l'écran : musique et vidéos, notifications, état de Claude Code, boutons de lancement rapide personnalisables.
 
+
+https://github.com/user-attachments/assets/539b8bbf-5c10-470e-85fd-9d759cafb408
+
+
 <p align="center">
   <img src="docs/media/lagon-demo.gif" alt="Démo de Lagon : musique, presse-papiers, mail, autorisation Claude Code, réglages" width="860">
 </p>

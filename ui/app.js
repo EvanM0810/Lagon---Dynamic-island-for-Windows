@@ -3029,7 +3029,7 @@ listen("mail", (e) => {
   const data = { app: "Gmail", sub: m.account, title: m.from, body: m.subject || m.snippet, svg: I.gmail, color: [4, 80] };
   addNotif(data);
   // un clic sur l'alerte ouvre la boîte de réception du bon compte dans le navigateur
-  const inbox = `https://mail.google.com/mail/u/${encodeURIComponent(m.account || "0")}/#inbox`;
+  const inbox = `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.account || "0")}#inbox`;
   pushTransient("alert", { ...data, onClick: () => invoke("open_url", { url: inbox }).catch(() => {}) }, 6000);
 });
 

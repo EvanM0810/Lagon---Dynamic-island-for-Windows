@@ -37,12 +37,18 @@ button {
 }
 svg { display: block; }
 
-#stage { position: relative; width: 100%; height: 100%; isolation: isolate; }
+#stage { position: relative; width: 100%; height: 100%; }
 
-/* animations de fête : sortent de l'île par en dessous (derrière elle) */
-#evt { position: absolute; left: 0; right: 0; top: 0; height: 0; z-index: -1; pointer-events: none; }
-.evt-s { position: absolute; top: 0; line-height: 1; opacity: 0; transform-origin: 50% 100%; will-change: transform, opacity;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+/* ---------------- animations de fête (dans l'île, au repos) ---------------- */
+#evt { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; border-radius: inherit; }
+.evt-scene { position: absolute; left: 0; bottom: 0; height: 58px; transform-origin: 0 100%; }
+.evt-ground { position: absolute; left: 0; right: 0; bottom: -2px; height: 36px; opacity: 0; will-change: transform, opacity; }
+.evt-ground > svg { position: absolute; left: 0; top: 0; }
+.evt-prop { position: absolute; transform-box: fill-box; transform-origin: 50% 85%; opacity: 0; will-change: transform, opacity; }
+.evt-track { position: absolute; bottom: 10px; left: 0; width: 34px; height: 32px; will-change: transform; }
+.evt-hop { width: 100%; height: 100%; transform-origin: center bottom; will-change: transform; display: grid; place-items: center; }
+.evt-emoji { font-size: 26px; line-height: 1; font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif; }
+.evt-ears { transform-origin: 21px 13px; }
 
 /* ---------------- island ---------------- */
 #island {

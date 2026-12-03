@@ -393,49 +393,68 @@ function evtTick() {
   if (!S.events || S.evtBusy || !window.activeEvents) return;
   if (S.evtNext == null) return evtSchedule(true);
   if (Date.now() < S.evtNext) return;
-  if (S.view !== "idle") { S.evtNext = Date.now() + 15000; return; } // l'île est occupée : on réessaie un peu plus tard
+  if (!evtCanPlay()) { S.evtNext = Date.now() + 15000; return; } // l'île est occupée : on réessaie un peu plus tard
   const today = activeEvents(new Date()).filter((e) => !S.eventsOff.includes(e.key));
   evtSchedule(false);
   if (today.length) evtPlay(today[Math.floor(Math.random() * today.length)]);
 }
 setInterval(evtTick, 5000);
+/* L'île n'affiche que l'heure ? Ni alerte ni notification en attente. */
+const evtCanPlay = () => S.view === "idle" && idleInfo().count === 0;
+const EVT_MS = 4000;
+const EVT_EASTER_EGGS = [
+  `<svg class="evt-prop" style="left:calc(22.9% - 10px);top:12px" viewBox="38 12 20 18" width="20" height="18"><ellipse cx="48" cy="21" rx="5.2" ry="6.8" fill="#F9A8D4"/><path d="M43.2 19.5 Q48 21 52.8 19.5" stroke="#FEF08A" stroke-width="1.4" stroke-linecap="round" fill="none"/><path d="M43.6 23 Q48 24.4 52.4 23" stroke="#FFFFFF" stroke-width="1.2" stroke-linecap="round" opacity="0.85" fill="none"/></svg>`,
+  `<svg class="evt-prop" style="left:calc(73.3% - 10px);top:12px" viewBox="144 12 20 18" width="20" height="18"><ellipse cx="154" cy="21.5" rx="5" ry="6.5" fill="#7DD3FC"/><circle cx="152.5" cy="19.5" r="1.1" fill="#FDE047"/><circle cx="155.8" cy="21.2" r="1.1" fill="#FDE047"/><circle cx="153" cy="23.8" r="1" fill="#FFFFFF" opacity="0.9"/></svg>`,
+];
+const EVT_EASTER_BUNNY = `<svg viewBox="0 0 36 32" width="34" height="32" fill="none"><circle cx="7.5" cy="22.5" r="3.2" fill="#FFFFFF"/><ellipse cx="15.5" cy="22.5" rx="7.8" ry="5.6" fill="#FFFFFF"/><ellipse cx="11.5" cy="27.2" rx="3.2" ry="1.8" fill="#F3F4F6"/><ellipse cx="20.5" cy="27.2" rx="2.8" ry="1.7" fill="#FFFFFF"/><g class="evt-ears"><ellipse cx="20" cy="8.5" rx="2.1" ry="6.2" transform="rotate(-14 20 8.5)" fill="#E5E7EB"/><ellipse cx="22.8" cy="8.8" rx="2.2" ry="6.4" transform="rotate(6 22.8 8.8)" fill="#FFFFFF"/><ellipse cx="22.9" cy="9" rx="1" ry="3.8" transform="rotate(6 22.9 9)" fill="#FBCFE8"/></g><circle cx="23.5" cy="17" r="4.8" fill="#FFFFFF"/><circle cx="25.6" cy="16.2" r="0.95" fill="#18181B"/><circle cx="28.1" cy="17.6" r="0.85" fill="#F472B6"/></svg>`;
+/* Chorégraphie de 4 s : l'heure s'efface, la colline monte avec ses deux décors, le personnage la traverse en
+   5 bonds, la colline redescend et l'heure revient. La scène est dessinée en 58 px de haut puis réduite à celle de l'île. */
 function evtPlay(ev) {
-  if (S.evtBusy || !ev || !["idle", "compact"].includes(S.view)) return;
-  const host = $("evt"), isl = $("island");
-  if (!host || !isl) return;
+  if (S.evtBusy || !ev || !evtCanPlay()) return;
+  const host = $("evt"), isl = $("island"), clock = $("i-time");
+  if (!host || !isl || !clock) return;
   S.evtBusy = true;
-  host.style.top = Math.round(isl.getBoundingClientRect().bottom) + "px";
-  const anims = [], nodes = [];
-  const mk = (txt, size, dx) => {
-    const el = document.createElement("span");
-    el.className = "evt-s"; el.textContent = txt;
-    el.style.fontSize = size + "px"; el.style.left = `calc(50% + ${dx}px)`; el.style.marginLeft = -size / 2 + "px";
-    host.appendChild(el); nodes.push(el); return el;
-  };
-  // personnage principal + deux acolytes : ils sortent de l'île, sautillent, puis y retournent
-  [[ev.sprites[0], 30, 0, 0, 10], [ev.sprites[1], 22, -36, 260, 6], [ev.sprites[2], 22, 36, 480, 6]].forEach(([txt, size, dx, delay, hop]) => {
-    const up = -size - 8, el = mk(txt, size, dx);
-    const k = (o, y, r = 0, s = 1, op = 1) => ({ offset: o, opacity: op, transform: `translateY(${y}px) rotate(${r}deg) scale(${s})`, easing: "ease-out" });
-    anims.push(el.animate([
-      k(0, up, 0, 0.6, 0), k(0.1, 3, 0, 1.04), k(0.15, 0), k(0.25, -hop, -9), k(0.33, 0), k(0.43, -hop, 9), k(0.51, 0),
-      k(0.62, -hop * 0.8, -6), k(0.7, 0), k(0.86, 0), k(0.96, up, 0, 0.6, 1), k(1, up, 0, 0.6, 0),
-    ], { duration: 5200 - delay * 0.5, delay, fill: "both" }));
-  });
-  // petites choses qui tombent doucement
-  const fall = ev.fall || [];
-  for (let i = 0; i < 8 && fall.length; i++) {
-    const size = 11 + Math.random() * 6, dx = (Math.random() - 0.5) * 150, drift = (Math.random() - 0.5) * 30, fallY = 55 + Math.random() * 45;
-    const el = mk(fall[i % fall.length], size, dx);
-    anims.push(el.animate([
-      { opacity: 0, transform: "translateY(-12px) rotate(0deg)" },
-      { opacity: 1, offset: 0.2, transform: `translateY(${fallY * 0.25}px) rotate(${drift}deg)` },
-      { opacity: 0, transform: `translate(${drift}px, ${fallY}px) rotate(${drift * 3}deg)` },
-    ], { duration: 2400 + Math.random() * 1400, delay: 500 + Math.random() * 3000, easing: "ease-in", fill: "both" }));
-  }
+  const k = isl.offsetHeight / 58, NW = isl.offsetWidth / k, hill = ev.hill || ["#229944", "#34C759"];
+  const easter = ev.art === "easter";
+  const prop = (txt, left) => `<span class="evt-prop evt-emoji" style="left:calc(${left}% - 10px);top:8px;font-size:20px">${txt}</span>`;
+  const scene = document.createElement("div");
+  scene.className = "evt-scene"; scene.style.width = NW + "px"; scene.style.transform = `scale(${k})`;
+  scene.innerHTML = `<div class="evt-ground">
+      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V22 Q55 12 115 20 T215 19 V36 Z" fill="${hill[0]}"/></svg>
+      ${easter ? EVT_EASTER_EGGS.join("") : prop(ev.sprites[1], 22.9) + prop(ev.sprites[2], 73.3)}
+      <svg viewBox="0 0 210 36" preserveAspectRatio="none" width="100%" height="36"><path d="M-5 36 V25 Q65 19 130 25 T215 24 V36 Z" fill="${hill[1]}"/></svg>
+    </div>
+    <div class="evt-track"><div class="evt-hop">${easter ? EVT_EASTER_BUNNY : `<span class="evt-emoji">${ev.sprites[0]}</span>`}</div></div>`;
+  host.appendChild(scene);
+  const anims = [];
+  const kf = (list, easing) => list.map((f) => ({ easing, ...f }));
+  const run = (el, list, easing, opt = {}) => anims.push(el.animate(kf(list, easing), { duration: EVT_MS, fill: "both", ...opt }));
+  run(clock, [
+    { offset: 0, opacity: 1, transform: "translateY(0) scale(1)" }, { offset: 0.1, opacity: 0, transform: "translateY(-5px) scale(0.86)" },
+    { offset: 0.86, opacity: 0, transform: "translateY(4px) scale(0.9)" }, { offset: 1, opacity: 1, transform: "translateY(0) scale(1)" }], "cubic-bezier(0.4, 0, 0.2, 1)");
+  run(scene.querySelector(".evt-ground"), [
+    { offset: 0, transform: "translateY(110%)", opacity: 0 }, { offset: 0.1125, transform: "translateY(0%)", opacity: 1 },
+    { offset: 0.85, transform: "translateY(0%)", opacity: 1 }, { offset: 0.97, transform: "translateY(110%)", opacity: 0 },
+    { offset: 1, transform: "translateY(110%)", opacity: 0 }], "cubic-bezier(0.22, 1, 0.36, 1)");
+  scene.querySelectorAll(".evt-prop").forEach((el, i) => run(el, [
+    { offset: 0, transform: "scale(0.5)", opacity: 0 }, { offset: 0.04, transform: "scale(0.5)", opacity: 0 },
+    { offset: 0.13, transform: "scale(1.06)", opacity: 1 }, { offset: 0.16, transform: "scale(1)", opacity: 1 },
+    { offset: 0.84, transform: "scale(1)", opacity: 1 }, { offset: 0.94, transform: "scale(0.6)", opacity: 0 },
+    { offset: 1, transform: "scale(0.6)", opacity: 0 }], "ease-out", { delay: i * 60 }));
+  run(scene.querySelector(".evt-track"), [
+    { offset: 0, transform: "translateX(-42px)" }, { offset: 0.1125, transform: "translateX(-42px)" },
+    { offset: 0.85, transform: `translateX(${NW + 12}px)` }, { offset: 1, transform: `translateX(${NW + 12}px)` }], "linear");
+  anims.push(scene.querySelector(".evt-hop").animate(kf([
+    { offset: 0, transform: "translateY(0) rotate(0deg) scaleY(0.94) scaleX(1.05)" }, { offset: 0.2, transform: "translateY(-9px) rotate(-8deg) scaleY(1.05) scaleX(0.96)" },
+    { offset: 0.5, transform: "translateY(-13px) rotate(2deg) scaleY(1) scaleX(1)" }, { offset: 0.8, transform: "translateY(-4px) rotate(8deg) scaleY(1.02) scaleX(0.98)" },
+    { offset: 1, transform: "translateY(0) rotate(0deg) scaleY(0.94) scaleX(1.05)" }], "ease-in-out"), { duration: 580, delay: 450, iterations: 5 }));
+  const ears = scene.querySelector(".evt-ears");
+  if (ears) anims.push(ears.animate(kf([
+    { offset: 0, transform: "rotate(-4deg)" }, { offset: 0.45, transform: "rotate(9deg)" }, { offset: 1, transform: "rotate(-4deg)" }], "ease-in-out"), { duration: 580, delay: 450, iterations: 5 }));
   let done = false;
-  const end = () => { if (done) return; done = true; clearInterval(watch); anims.forEach((a) => { try { a.cancel(); } catch {} }); nodes.forEach((n) => n.remove()); S.evtBusy = false; };
-  // l'île s'ouvre ou se cache : on range tout de suite
-  const watch = setInterval(() => { if (!["idle", "compact"].includes(S.view)) end(); }, 200);
+  const end = () => { if (done) return; done = true; clearInterval(watch); anims.forEach((a) => { try { a.cancel(); } catch {} }); scene.remove(); S.evtBusy = false; };
+  // l'île s'ouvre ou une alerte arrive : on range tout de suite
+  const watch = setInterval(() => { if (!evtCanPlay()) end(); }, 150);
   Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(end);
 }
 listen("lagon-event-preview", (e) => {

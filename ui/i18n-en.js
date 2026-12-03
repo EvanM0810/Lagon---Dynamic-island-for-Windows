@@ -687,7 +687,7 @@ window.I18N_EN_HTML = {
 "Couleurs proposées": "Suggested colors",
 "Événements": "Events",
 "Animations de fête": "Holiday animations",
-"Un petit personnage sort de l'île de temps en temps pendant les fêtes (lapin à Pâques, sapin à Noël…). Seulement quand l'île est au repos.": "A little character pops out of the island now and then during holidays (bunny at Easter, tree at Christmas…). Only when the island is idle.",
+"De temps en temps pendant les fêtes, l'heure s'efface et un petit personnage traverse l'île en sautant (lapin à Pâques…). Seulement quand l'île n'affiche que l'heure.": "Now and then during holidays, the time fades and a little character hops across the island (bunny at Easter…). Only when the island shows just the time.",
 "Fréquence": "Frequency",
 "Rare (toutes les 10 min)": "Rare (every 10 min)",
 "Normale (toutes les 3 min)": "Normal (every 3 min)",

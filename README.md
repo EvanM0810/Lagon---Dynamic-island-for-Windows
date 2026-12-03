@@ -11,11 +11,7 @@ https://github.com/user-attachments/assets/539b8bbf-5c10-470e-85fd-9d759cafb408
 
 
 <p align="center">
-  <img src="docs/media/lagon-demo.gif" alt="Démo de Lagon : musique, presse-papiers, mail, autorisation Claude Code, réglages" width="860">
-</p>
-
-<p align="center">
-  <a href="https://evanm0810.com">Essayer la démo dans ton navigateur</a> · <a href="docs/media/lagon-demo.mp4">Version vidéo (MP4)</a>
+  <a href="https://evanm0810.com">Essayer la démo dans ton navigateur</a>
 </p>
 
 ## Fonctions principales

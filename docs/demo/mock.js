@@ -104,7 +104,7 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], bg: false, bg_media: "", bg_vignette: "none", bg_pos: "center", weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], home_cards: ["weather", "bitcoin", "clocks"], home_clocks: ["America/New_York", "Asia/Tokyo"], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], bg: false, bg_media: "", bg_vignette: "none", bg_pos: "center", weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], home_cards: ["weather", "clocks"], home_clocks: ["America/New_York", "Asia/Tokyo"], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 

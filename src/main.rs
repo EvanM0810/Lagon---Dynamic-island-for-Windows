@@ -495,7 +495,7 @@ fn default_cards() -> Vec<String> {
 fn clean_cards(v: Vec<String>) -> Vec<String> {
     let mut out: Vec<String> = Vec::new();
     for k in clean_keys(v) {
-        if matches!(k.as_str(), "game" | "weather" | "bitcoin" | "clocks") && !out.contains(&k) {
+        if matches!(k.as_str(), "game" | "weather" | "clocks") && !out.contains(&k) {
             out.push(k);
         }
     }

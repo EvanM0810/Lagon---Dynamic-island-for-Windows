@@ -947,7 +947,7 @@
 
     /* ---- accueil : widgets (activer, ordre) et horloges ---- */
     const CLK_ZONES = [["Europe/London","Londres"],["America/New_York","New York"],["America/Los_Angeles","Los Angeles"],["America/Toronto","Toronto"],["Asia/Dubai","Dubaï"],["Asia/Kolkata","Mumbai"],["Asia/Shanghai","Shanghai"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"]];
-    const WG = window.LAGON_WIDGETS, WG_DESC = { game: "Le jeu en cours, ou le dernier jeu avec un bouton Jouer.", weather: "Température, courbe des heures et prévisions sur 3 jours, pour la ville de la section Météo.", bitcoin: "Cours en euros et courbe sur 24 h (CoinGecko, toutes les 5 minutes).", clocks: "L'heure dans d'autres villes." };
+    const WG = window.LAGON_WIDGETS, WG_DESC = { game: "Le jeu en cours, ou le dernier jeu avec un bouton Jouer.", weather: "Température, courbe des heures et prévisions sur 3 jours, pour la ville de la section Météo.", clocks: "L'heure dans d'autres villes." };
     function homeRender() {
       const on = (s.home_cards || []).filter((k) => WG[k]), off = Object.keys(WG).filter((k) => !on.includes(k));
       const row = (k, i, n) => `<div class="row"><div><div class="t">${WG[k].label}</div><div class="d">${WG_DESC[k]}</div></div><div class="end">${i >= 0 ? `<button type="button" class="btn" data-up="${k}" aria-label="Monter"${i === 0 ? " disabled" : ""}>↑</button><button type="button" class="btn" data-down="${k}" aria-label="Descendre"${i === n - 1 ? " disabled" : ""}>↓</button>` : ""}<label class="sw"><input type="checkbox" data-wg="${k}"${i >= 0 ? " checked" : ""}><span></span></label></div></div>`;

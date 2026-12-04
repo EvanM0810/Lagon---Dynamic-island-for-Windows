@@ -3,6 +3,5 @@
 window.LAGON_WIDGETS = {
   game: { label: "Dernier jeu", h: 1 },
   weather: { label: "Météo", h: 2 },
-  bitcoin: { label: "Bitcoin", h: 1 },
   clocks: { label: "Horloges", h: 1 },
 };

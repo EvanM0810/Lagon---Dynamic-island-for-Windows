@@ -88,7 +88,7 @@ pub struct Config {
     pub weather_freq: String,
     /// Conditions désactivées (clés : grand_soleil, soleil_couvert, nuageux, pluie, orage, vent).
     pub weather_off: Vec<String>,
-    /// Widgets de l'accueil de l'île (game, weather, bitcoin, clocks), de haut en bas.
+    /// Widgets de l'accueil de l'île (game, weather, clocks), de haut en bas.
     pub home_cards: Vec<String>,
     /// Fuseaux horaires de la carte « Horloges » (noms IANA, 3 au plus).
     pub home_clocks: Vec<String>,

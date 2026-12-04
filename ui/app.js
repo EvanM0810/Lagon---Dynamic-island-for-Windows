@@ -2287,12 +2287,6 @@ function weatherTile(t) {
   const days = w.days.map((d) => `<div class="hc-day"><span>${esc(d.name)}</span><b>${d.icon}</b><span>${d.hi}° / ${d.lo}°</span></div>`).join("");
   return `<div class="hc col"><div class="hc-top">${head}</div><div class="hc-days">${days}</div></div>`;
 }
-function bitcoinTile(t) {
-  const b = S.cd.btc;
-  if (!b) return empty("Bitcoin en chargement…");
-  const last = b.v[b.v.length - 1], ch = ((last - b.v[0]) / b.v[0]) * 100;
-  return `<div class="hc"><div class="hc-main"><div class="hc-big">${Math.round(last).toLocaleString(LOC)} €</div><div class="hc-sub ${ch >= 0 ? "up" : "down"}">${t.w === 3 ? "" : "Bitcoin "}${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)} %${t.w === 3 ? "" : " (24 h)"}</div></div>${t.w === 3 ? "" : spark(b.v)}</div>`;
-}
 function clocksTile(t) {
   if (!S.homeClocks.length) return empty("Choisis des villes dans les réglages");
   const now = new Date(), cells = S.homeClocks.slice(0, t.w === 3 ? 2 : 3).map((z) => {
@@ -2304,7 +2298,7 @@ function clocksTile(t) {
   return `<div class="hc row">${cells.join("")}</div>`;
 }
 function renderCards() {
-  const tile = (t) => t.k === "game" ? gameTile() : t.k === "weather" ? weatherTile(t) : t.k === "bitcoin" ? bitcoinTile(t) : clocksTile(t);
+  const tile = (t) => t.k === "game" ? gameTile() : t.k === "weather" ? weatherTile(t) : clocksTile(t);
   const html = homeTiles().map((t) => `<div class="wt" style="grid-row:${t.y + 1} / span ${t.h};grid-column:1 / span 6">${tile(t)}</div>`).join("");
   setHTML($("x-cards"), html, html);
 }
@@ -2314,7 +2308,6 @@ async function cardsTick() {
   if (T && T.demo) { // démo du site : données d'exemple, rien n'est demandé
     S.cd.wx = { now: 9, feel: 6, code: 2, wind: 12, day: true, v: [5, 4, 4, 5, 7, 9, 11, 12, 11, 9, 8, 6], i: 5,
       days: [{ name: "Sam.", icon: "🌧️", hi: 11, lo: 5 }, { name: "Dim.", icon: "☁️", hi: 9, lo: 4 }, { name: "Lun.", icon: "☀️", hi: 12, lo: 3 }] };
-    S.cd.btc = { v: [88100, 88400, 87900, 88800, 89600, 89200, 90100, 90800, 90300, 91200] };
   } else {
     if (hasWidget("weather") && (S.wxLat || S.wxLon) && !fresh("wx", 15 * 60e3)) {
       S.cdAt.wx = Date.now();
@@ -2325,14 +2318,6 @@ async function cardsTick() {
           v: j.hourly.temperature_2m.slice(0, 24), i: new Date().getHours(),
           days: j.daily.time.map((d, i) => ({ name: dn(d), icon: wxIcon(j.daily.weather_code[i], 0, true), hi: Math.round(j.daily.temperature_2m_max[i]), lo: Math.round(j.daily.temperature_2m_min[i]) })) };
       } catch { S.cdAt.wx = Date.now() - 10 * 60e3; } // hors ligne : on garde l'ancien et on réessaie dans 5 min
-    }
-    if (hasWidget("bitcoin") && !fresh("btc", 5 * 60e3)) {
-      S.cdAt.btc = Date.now();
-      try {
-        const j = await get("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=1");
-        const p = j.prices.map((x) => x[1]), step = Math.max(1, Math.floor(p.length / 48));
-        S.cd.btc = { v: p.filter((_, i) => i % step === 0 || i === p.length - 1) };
-      } catch { S.cdAt.btc = Date.now() - 2 * 60e3; }
     }
   }
   if (cardsHeight() !== old || S.view === "expanded") render();

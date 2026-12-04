@@ -107,7 +107,7 @@ const S = {
   islandColor: "", // couleur de fond de l'île (réglages), "" = noir
   events: true, eventsFreq: "normal", eventsOff: [], evtNext: null, evtBusy: false, // animations de fête (réglages)
   weather: false, wxCity: "", wxLat: 0, wxLon: 0, wxFreq: "normal", wxOff: [], wx: null, wxAt: 0, wxNext: null, wxRetry: 0, wxFetching: false, // météo (réglages)
-  homeLayout: [], edit: false, homeClocks: [], cd: {}, cdAt: {}, // widgets de l'accueil (réglages) et leurs données
+  homeCards: [], homeClocks: [], cd: {}, cdAt: {}, // widgets de l'accueil (réglages) et leurs données
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -257,7 +257,6 @@ function baseSize(view) {
    ============================================================ */
 function render() {
   const view = currentView();
-  if (S.edit && view !== "expanded") { S.edit = false; S.drag = null; } // l'île se referme : fin de l'édition
   const target = sizeFor(view);
   const prev = S.view;
   S.view = view;
@@ -2256,16 +2255,15 @@ function applyGame(st) {
 
 /* ---------- widgets de l'accueil : grille de 6 colonnes (mise en page choisie dans les réglages) ---------- */
 const WG_ROW = 56, WG_GAP = 10;
-const hasWidget = (k) => S.homeLayout.some((t) => t.k === k);
-const unplaced = () => Object.keys(LAGON_WIDGETS).filter((k) => !hasWidget(k));
-function gridRows() {
-  const r = S.homeLayout.reduce((m, t) => Math.max(m, t.y + t.h), 0);
-  return S.edit ? Math.max(2, r + 1) : r; // en édition : une ligne vide en plus pour déposer
+const hasWidget = (k) => S.homeCards.includes(k);
+// widgets empilés dans l'ordre choisi, chacun sur toute la largeur et à sa hauteur
+function homeTiles() {
+  let y = 0;
+  return S.homeCards.filter((k) => LAGON_WIDGETS[k]).map((k) => { const h = LAGON_WIDGETS[k].h, t = { k, x: 0, y, w: 6, h }; y += h; return t; });
 }
 function cardsHeight() {
-  const rows = gridRows();
-  if (!rows) return 0;
-  return 10 + rows * WG_ROW + (rows - 1) * WG_GAP + (S.edit && unplaced().length ? 10 + 28 : 0);
+  const rows = homeTiles().reduce((m, t) => m + t.h, 0), n = S.homeCards.filter((k) => LAGON_WIDGETS[k]).length;
+  return n ? 10 + rows * WG_ROW + (rows - 1) * WG_GAP : 0;
 }
 function spark(v, mark) {
   const min = Math.min(...v), max = Math.max(...v), r = max - min || 1;
@@ -2306,58 +2304,9 @@ function clocksTile(t) {
   return `<div class="hc row">${cells.join("")}</div>`;
 }
 function renderCards() {
-  const box = $("x-cards"), ed = S.edit, rows = gridRows();
-  const tile = (t) => t.k === "game" ? gameTile() : t.k === "weather" ? weatherTile(t) : t.k === "bitcoin" ? bitcoinTile(t) : t.k === "clocks" ? clocksTile(t) : "";
-  let html = "";
-  if (ed) for (let r = 0; r < rows; r++) for (let c = 0; c < 6; c++) html += `<div class="wt ghost" style="grid-column:${c + 1};grid-row:${r + 1}"></div>`;
-  html += S.homeLayout.map((t) => `<div class="wt${ed ? " edit" : ""}${ed && S.drag && S.drag.k === t.k ? " drag" : ""}" data-k="${t.k}" style="grid-column:${t.x + 1} / span ${t.w};grid-row:${t.y + 1} / span ${t.h}">${tile(t)}${ed ? `<button class="wt-rm" data-rm="${t.k}" aria-label="Retirer">−</button><span class="wt-rs" data-rs="${t.k}"></span>` : ""}</div>`).join("");
-  box.classList.toggle("editing", ed);
-  setHTML(box, html, (ed ? "E" : "V") + html);
-  const un = ed ? unplaced() : [];
-  setHTML($("x-addbar"), un.map((k) => `<button data-add="${k}">+ ${LAGON_WIDGETS[k].label}</button>`).join(""), "A" + un.join());
-  const eb = $("x-edit");
-  eb.classList.toggle("on", ed);
-  setHTML(eb, ed ? "Terminé" : `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><path d="M17 13.5v7M13.5 17h7"/></svg>`, ed ? "on" : "off");
-}
-/* édition sur la grille invisible : déplacer, redimensionner (tailles prévues par le widget), retirer, ajouter */
-function saveLayout() { return invoke("save_home_layout", { layout: S.homeLayout.map(({ k, x, y, w, h }) => ({ k, x, y, w, h })) }).catch(() => {}); }
-{
-  const box = $("x-cards"), cell = () => { const r = box.getBoundingClientRect(); return { r, cw: (r.width - WG_GAP * 5) / 6 + WG_GAP, ch: WG_ROW + WG_GAP }; };
-  box.addEventListener("pointerdown", (e) => {
-    if (!S.edit || e.target.closest("[data-rm]")) return;
-    const el = e.target.closest(".wt.edit"); if (!el) return;
-    const t = S.homeLayout.find((x) => x.k === el.dataset.k), { r, cw, ch } = cell();
-    S.drag = { k: t.k, mode: e.target.closest("[data-rs]") ? "size" : "move", base: S.homeLayout.map((x) => ({ ...x })), at: "", dx: Math.floor((e.clientX - r.left) / cw) - t.x, dy: Math.floor((e.clientY - r.top) / ch) - t.y };
-    box.setPointerCapture(e.pointerId); e.preventDefault(); renderCards();
-  });
-  box.addEventListener("pointermove", (e) => {
-    const d = S.drag; if (!d) return;
-    const { r, cw, ch } = cell(), t = d.base.find((x) => x.k === d.k), cx = Math.floor((e.clientX - r.left) / cw), cy = Math.floor((e.clientY - r.top) / ch);
-    let n;
-    if (d.mode === "move") n = { ...t, x: Math.max(0, Math.min(6 - t.w, cx - d.dx)), y: Math.max(0, cy - d.dy) };
-    else {
-      const pw = cx - t.x + 1, ph = cy - t.y + 1; // taille voulue en cases, ramenée à la taille permise la plus proche
-      const [w, h] = LAGON_WIDGETS[t.k].sizes.slice().sort((a, b) => Math.abs(a[0] - pw) + Math.abs(a[1] - ph) - (Math.abs(b[0] - pw) + Math.abs(b[1] - ph)) || a[0] * a[1] - b[0] * b[1])[0];
-      n = { ...t, w, h, x: Math.min(t.x, 6 - w) };
-    }
-    const key = [n.x, n.y, n.w, n.h].join();
-    if (key === d.at) return;
-    d.at = key;
-    S.homeLayout = lagonLayout(d.base.map((o) => (o.k === d.k ? n : o)), d.k);
-    render();
-  });
-  const end = () => { if (!S.drag) return; S.drag = null; renderCards(); saveLayout(); };
-  box.addEventListener("pointerup", end);
-  box.addEventListener("pointercancel", end);
-  box.addEventListener("click", (e) => {
-    const rm = e.target.closest("[data-rm]"); if (!rm || !S.edit) return;
-    S.homeLayout = lagonLayout(S.homeLayout.filter((t) => t.k !== rm.dataset.rm), ""); render(); saveLayout();
-  });
-  $("x-addbar").addEventListener("click", (e) => {
-    const b = e.target.closest("[data-add]"); if (!b) return;
-    S.homeLayout = lagonAdd(S.homeLayout, b.dataset.add); render(); saveLayout();
-  });
-  $("x-edit").addEventListener("click", () => { S.edit = !S.edit; S.drag = null; render(); });
+  const tile = (t) => t.k === "game" ? gameTile() : t.k === "weather" ? weatherTile(t) : t.k === "bitcoin" ? bitcoinTile(t) : clocksTile(t);
+  const html = homeTiles().map((t) => `<div class="wt" style="grid-row:${t.y + 1} / span ${t.h};grid-column:1 / span 6">${tile(t)}</div>`).join("");
+  setHTML($("x-cards"), html, html);
 }
 async function cardsTick() {
   const old = cardsHeight(), fresh = (k, ms) => Date.now() - (S.cdAt[k] || 0) < ms;
@@ -3550,7 +3499,7 @@ async function loadUiConfig() {
       if (S.hiddenTools.has("music")) S.mu.open = false;
       if (S.hiddenTools.has("grab")) S.gr.open = false;
       if (S.hiddenTools.has("claude")) S.cl.open = false;
-      S.homeLayout = c.home_layout || []; S.homeClocks = c.home_clocks || [];
+      S.homeCards = c.home_cards || ["game"]; S.homeClocks = c.home_clocks || [];
       S.cdAt = {}; cardsTick();
       S.lyricsCompact = !!c.lyrics_compact;
       if (!S.showTimer) S.picking = false;

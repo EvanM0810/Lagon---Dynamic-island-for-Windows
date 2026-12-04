@@ -33,6 +33,16 @@ pub struct Launcher {
     pub color: String,
 }
 
+/// Un widget placé sur la grille de l'accueil.
+#[derive(Serialize, Deserialize, Clone, Debug)]
+pub struct Tile {
+    pub k: String,
+    pub x: u8,
+    pub y: u8,
+    pub w: u8,
+    pub h: u8,
+}
+
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Config {
@@ -88,8 +98,8 @@ pub struct Config {
     pub weather_freq: String,
     /// Conditions désactivées (clés : grand_soleil, soleil_couvert, nuageux, pluie, orage, vent).
     pub weather_off: Vec<String>,
-    /// Cartes de l'accueil de l'île (game, weather, clocks, bitcoin), dans l'ordre d'affichage.
-    pub home_cards: Vec<String>,
+    /// Widgets de l'accueil de l'île : clé, position (x, y) et taille (w, h) sur la grille de 6 colonnes.
+    pub home_layout: Vec<Tile>,
     /// Fuseaux horaires de la carte « Horloges » (noms IANA, 3 au plus).
     pub home_clocks: Vec<String>,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
@@ -155,7 +165,7 @@ impl Default for Config {
             weather_lon: 0.0,
             weather_freq: "normal".into(),
             weather_off: vec![],
-            home_cards: vec!["game".into()],
+            home_layout: vec![Tile { k: "game".into(), x: 0, y: 0, w: 6, h: 1 }],
             home_clocks: vec![],
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),

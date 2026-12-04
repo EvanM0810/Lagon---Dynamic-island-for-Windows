@@ -1216,22 +1216,31 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 .g-live svg { width: 20px; height: 20px; animation: glive 2s ease-in-out infinite; }
 @keyframes glive { 50% { opacity: 0.45; } }
 
-/* ---------------- cartes d'accueil (météo, horloges, bitcoin) ---------------- */
-.x-cards { display: flex; flex-direction: column; gap: 10px; }
+/* ---------------- widgets d'accueil : grille de 6 colonnes, lignes de 56 px ---------------- */
+.x-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); grid-auto-rows: 56px; gap: 10px; }
 .x-cards:not(:empty) { margin-top: 10px; }
 .x-game:empty { margin-top: 0; }
-.hc { display: flex; align-items: center; gap: 14px; height: 74px; padding: 0 14px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
-.hc.row { height: 56px; justify-content: space-around; gap: 8px; }
-.hc-main { flex: none; min-width: 84px; }
-.hc-big { font-size: 24px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; }
-.hc-sub { font-size: 11px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+.wt { min-width: 0; min-height: 0; }
+.wt > * { height: 100%; }
+.hc { display: flex; align-items: center; gap: 12px; padding: 0 12px; border-radius: 16px; background: rgba(255, 255, 255, 0.07); overflow: hidden; }
+.hc.row { justify-content: space-around; gap: 8px; }
+.hc.empty { justify-content: center; text-align: center; font-size: 12px; color: var(--fg3); }
+.hc.col { flex-direction: column; align-items: stretch; justify-content: center; gap: 4px; padding: 6px 12px; }
+.hc-top { display: flex; align-items: center; gap: 12px; flex: 1; min-height: 0; }
+.hc-days { display: flex; justify-content: space-between; gap: 6px; }
+.hc-day { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--fg3); white-space: nowrap; }
+.hc-day b { font-size: 15px; font-weight: 400; }
+.hc-main { flex: none; min-width: 0; }
+.hc-big { font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; line-height: 1.1; white-space: nowrap; }
+.hc-sub { font-size: 11px; color: var(--fg3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 150px; }
 .hc-sub.up { color: var(--green); } .hc-sub.down { color: #ff7b72; }
-.hc-spark { flex: 1; min-width: 0; height: 46px; }
+.hc-spark { flex: 1; min-width: 0; height: 36px; }
 .hc-spark path { fill: none; stroke: var(--fg2); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
-.hc-spark circle { fill: #fff; }
+.hc-spark ellipse { fill: #fff; }
 .hc-clk { text-align: center; min-width: 0; }
-.hc-clk b { display: block; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.hc-clk b { display: block; font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .hc-clk span { font-size: 11px; color: var(--fg3); white-space: nowrap; }
+.wt > .g-card { height: 100%; }
 
 /* ---------------- coach League of Legends ---------------- */
 .c-mid.lol { font-weight: 600; }

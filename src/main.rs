@@ -487,8 +487,22 @@ fn clean_color(c: &str) -> String {
 }
 
 /// Liste de clés d'animations (lettres, chiffres et _ seulement, 24 caractères et 20 entrées au plus).
-fn default_cards() -> Vec<String> {
-    vec!["game".into()]
+fn default_layout() -> Vec<config::Tile> {
+    vec![config::Tile { k: "game".into(), x: 0, y: 0, w: 6, h: 1 }]
+}
+
+/// Grille de l'accueil : 6 colonnes, widgets connus uniquement (un seul de chaque), dans la grille, sans chevauchement.
+fn clean_layout(v: Vec<config::Tile>) -> Vec<config::Tile> {
+    let mut out: Vec<config::Tile> = Vec::new();
+    for t in v {
+        let known = matches!(t.k.as_str(), "game" | "weather" | "bitcoin" | "clocks");
+        let ok = known && t.w >= 1 && t.h >= 1 && t.w <= 6 && t.h <= 4 && t.x as u16 + t.w as u16 <= 6 && t.y <= 20;
+        let free = out.iter().all(|o| o.k != t.k && (t.x >= o.x + o.w || o.x >= t.x + t.w || t.y >= o.y + o.h || o.y >= t.y + t.h));
+        if ok && free && out.len() < 12 {
+            out.push(t);
+        }
+    }
+    out
 }
 
 fn clean_keys(v: Vec<String>) -> Vec<String> {
@@ -703,8 +717,8 @@ struct SettingsDto {
     weather_freq: String,
     #[serde(default)]
     weather_off: Vec<String>,
-    #[serde(default = "default_cards")]
-    home_cards: Vec<String>,
+    #[serde(default = "default_layout")]
+    home_layout: Vec<config::Tile>,
     #[serde(default)]
     home_clocks: Vec<String>,
     #[serde(default = "yes")]
@@ -765,7 +779,7 @@ fn get_settings() -> SettingsDto {
         weather_lon: c.weather_lon,
         weather_freq: c.weather_freq,
         weather_off: c.weather_off,
-        home_cards: c.home_cards,
+        home_layout: c.home_layout,
         home_clocks: c.home_clocks,
         osd: c.osd,
         lyrics_compact: c.lyrics_compact,
@@ -880,7 +894,7 @@ fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
         c.weather_lon = if ok { s.weather_lon } else { 0.0 };
         c.weather_freq = if matches!(s.weather_freq.as_str(), "rare" | "normal" | "often") { s.weather_freq } else { "normal".into() };
         c.weather_off = clean_keys(s.weather_off);
-        c.home_cards = clean_keys(s.home_cards).into_iter().filter(|k| matches!(k.as_str(), "game" | "weather" | "clocks" | "bitcoin")).collect();
+        c.home_layout = clean_layout(s.home_layout);
         c.home_clocks = s.home_clocks.into_iter()
             .map(|z| z.chars().filter(|c| c.is_ascii_alphanumeric() || matches!(*c, '/' | '_' | '-' | '+')).take(40).collect::<String>())
             .filter(|z| z.contains('/')).take(3).collect();
@@ -943,7 +957,7 @@ fn remove_gmail(app: AppHandle, email: String) -> Result<(), String> {
 #[tauri::command]
 fn get_ui_config() -> serde_json::Value {
     let c = config::get();
-    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "bg": !c.bg_media.is_empty(), "bg_media": c.bg_media, "bg_vignette": c.bg_vignette, "bg_pos": c.bg_pos, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "home_cards": c.home_cards, "home_clocks": c.home_clocks, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
+    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "bg": !c.bg_media.is_empty(), "bg_media": c.bg_media, "bg_vignette": c.bg_vignette, "bg_pos": c.bg_pos, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "home_layout": c.home_layout, "home_clocks": c.home_clocks, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
 }
 
 #[tauri::command]

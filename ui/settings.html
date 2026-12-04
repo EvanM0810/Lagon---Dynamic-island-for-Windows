@@ -163,7 +163,16 @@
     .res:hover { background: rgba(255,255,255,.04); }
     .res .t { font-weight: 500; }
     .res .d { color: var(--fg2); font-size: 12px; }
-  </style>
+      .wg-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 8px; margin-top: 10px; padding: 10px; width: 100%; max-width: 460px; border-radius: 14px; background: rgba(255,255,255,0.04); border: 1px dashed rgba(255,255,255,0.14); touch-action: none; user-select: none; }
+    .wg-tile { position: relative; display: flex; flex-direction: column; justify-content: center; gap: 4px; padding: 6px 28px 6px 10px; border-radius: 10px; background: rgba(255,255,255,0.1); cursor: grab; min-width: 0; overflow: hidden; }
+    .wg-tile.drag { cursor: grabbing; outline: 2px solid var(--accent, #0a84ff); background: rgba(10,132,255,0.25); }
+    .wg-name { font-size: 13px; font-weight: 600; white-space: nowrap; }
+    .wg-sizes { display: flex; gap: 4px; flex-wrap: wrap; }
+    .wg-sz { font: inherit; font-size: 11px; padding: 1px 6px; border-radius: 6px; background: rgba(255,255,255,0.08); color: inherit; opacity: 0.7; }
+    .wg-sz.on { background: #fff; color: #000; opacity: 1; }
+    .wg-rm { position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 10px; background: rgba(255,255,255,0.12); color: inherit; font-size: 14px; line-height: 1; }
+    .wg-add { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+</style>
 </head>
 <body>
 <div class="app">
@@ -278,11 +287,9 @@
       </div>
       <div class="gh">Accueil de l'île</div>
       <div class="box">
-        <div class="row"><div><div class="t">Cartes de l'accueil</div><div class="d">Elles s'affichent sous l'heure quand l'île est ouverte et qu'aucune musique ne joue. L'île grandit d'une carte par widget.</div></div></div>
-        <div class="row"><div><div class="t">Dernier jeu</div><div class="d">Le jeu en cours, ou le dernier jeu avec un bouton Jouer.</div></div><label class="sw"><input type="checkbox" data-card="game"><span></span></label></div>
-        <div class="row"><div><div class="t">Météo du jour</div><div class="d">Température et courbe des prochaines heures, pour la ville choisie dans la section Météo. Données Open-Meteo.</div></div><label class="sw"><input type="checkbox" data-card="weather"><span></span></label></div>
-        <div class="row"><div><div class="t">Bitcoin</div><div class="d">Cours en euros et courbe sur 24 h. Lagon interroge CoinGecko (gratuit, sans compte) toutes les 5 minutes, rien d'autre n'est envoyé.</div></div><label class="sw"><input type="checkbox" data-card="bitcoin"><span></span></label></div>
-        <div class="row"><div><div class="t">Horloges</div><div class="d">L'heure dans d'autres villes (trois au plus).</div></div><label class="sw"><input type="checkbox" data-card="clocks"><span></span></label></div>
+        <div class="row col"><div><div class="t">Mise en page des widgets</div><div class="d">Ils s'affichent sous l'heure quand l'île est ouverte et qu'aucune musique ne joue. Glisse un widget pour le déplacer, choisis sa taille en dessous. L'île grandit avec le nombre de lignes.</div></div>
+          <div class="wg-grid" id="wg-grid"></div>
+          <div class="wg-add" id="wg-add"></div></div>
         <div id="clk-list"></div>
       </div>
     </section>
@@ -506,6 +513,7 @@
   <script src="clockfont.js"></script>
   <script src="events.js"></script>
   <script src="weather.js"></script>
+  <script src="widgets.js"></script>
   <script>
     const { invoke } = window.__TAURI__.core;
     const $ = (id) => document.getElementById(id);
@@ -947,19 +955,59 @@
     });
 
 
-    /* ---- accueil : cartes et horloges ---- */
+    /* ---- accueil : grille de widgets (glisser-déposer, tailles par paliers) et horloges ---- */
     const CLK_ZONES = [["Europe/London","Londres"],["America/New_York","New York"],["America/Los_Angeles","Los Angeles"],["America/Toronto","Toronto"],["Asia/Dubai","Dubaï"],["Asia/Kolkata","Mumbai"],["Asia/Shanghai","Shanghai"],["Asia/Tokyo","Tokyo"],["Australia/Sydney","Sydney"]];
+    const WG = window.LAGON_WIDGETS, COLS = window.LAGON_COLS, ROWH = 46, GAP = 8;
+    let wgDrag = null;
+    function wgTiles() { return s.home_layout || (s.home_layout = []); }
     function homeRender() {
-      const on = new Set(s.home_cards || []), zs = new Set(s.home_clocks || []);
-      document.querySelectorAll("[data-card]").forEach((c) => (c.checked = on.has(c.dataset.card)));
-      $("clk-list").style.display = on.has("clocks") ? "" : "none";
-      $("clk-list").innerHTML = CLK_ZONES.map(([z, n]) => `<div class="row"><div><div class="t">${n}</div></div><label class="sw"><input type="checkbox" data-clk="${z}"${zs.has(z) ? " checked" : ""}${!zs.has(z) && zs.size >= 3 ? " disabled" : ""}><span></span></label></div>`).join("");
+      const tiles = wgTiles(), grid = $("wg-grid"), rows = Math.max(3, tiles.reduce((m, t) => Math.max(m, t.y + t.h), 0) + (wgDrag ? 1 : 0));
+      grid.style.gridTemplateRows = `repeat(${rows}, ${ROWH}px)`;
+      grid.innerHTML = tiles.map((t) => {
+        const def = WG[t.k], sizes = def.sizes.length > 1 ? def.sizes.map(([w, h]) => `<button type="button" class="wg-sz${w === t.w && h === t.h ? " on" : ""}" data-sz="${w}x${h}" data-k="${t.k}">${w}×${h}</button>`).join("") : "";
+        return `<div class="wg-tile${wgDrag && wgDrag.k === t.k ? " drag" : ""}" data-tile="${t.k}" style="grid-column:${t.x + 1} / span ${t.w};grid-row:${t.y + 1} / span ${t.h}"><span class="wg-name">${def.label}</span><span class="wg-sizes">${sizes}</span><button type="button" class="wg-rm" data-rm="${t.k}" aria-label="Retirer" title="Retirer">×</button></div>`;
+      }).join("");
+      const free = Object.keys(WG).filter((k) => !tiles.some((t) => t.k === k));
+      $("wg-add").innerHTML = free.length ? free.map((k) => `<button type="button" class="btn" data-add="${k}">+ ${WG[k].label}</button>`).join("") : "";
+      const zs = new Set(s.home_clocks || []);
+      $("clk-list").style.display = tiles.some((t) => t.k === "clocks") ? "" : "none";
+      $("clk-list").innerHTML = '<div class="row"><div><div class="t">Villes des horloges</div><div class="d">Trois au plus.</div></div></div>' + CLK_ZONES.map(([z, n]) => `<div class="row"><div><div class="t">${n}</div></div><label class="sw"><input type="checkbox" data-clk="${z}"${zs.has(z) ? " checked" : ""}${!zs.has(z) && zs.size >= 3 ? " disabled" : ""}><span></span></label></div>`).join("");
     }
-    document.querySelector('[data-card="game"]').closest(".box").addEventListener("change", async (e) => {
-      const c = e.target.closest("[data-card]"), z = e.target.closest("[data-clk]");
-      if (c) { const on = new Set(s.home_cards || []); c.checked ? on.add(c.dataset.card) : on.delete(c.dataset.card); s.home_cards = ["game", "weather", "bitcoin", "clocks"].filter((k) => on.has(k)); }
-      if (z) { const zs = new Set(s.home_clocks || []); z.checked ? zs.add(z.dataset.clk) : zs.delete(z.dataset.clk); s.home_clocks = CLK_ZONES.map((x) => x[0]).filter((k) => zs.has(k)); }
-      homeRender(); await save();
+    function wgCommit(tiles, fixed) { s.home_layout = lagonLayout(tiles, fixed).map(({ k, x, y, w, h }) => ({ k, x, y, w, h })); homeRender(); return save(); }
+    $("wg-grid").addEventListener("pointerdown", (e) => {
+      if (e.target.closest("button")) return;
+      const el = e.target.closest("[data-tile]"); if (!el) return;
+      const t = wgTiles().find((x) => x.k === el.dataset.tile), r = $("wg-grid").getBoundingClientRect(), cw = (r.width - GAP * (COLS - 1)) / COLS + GAP;
+      wgDrag = { k: t.k, cw, dx: Math.floor((e.clientX - r.left) / cw) - t.x, dy: Math.floor((e.clientY - r.top) / (ROWH + GAP)) - t.y, base: wgTiles().map((x) => ({ ...x })), at: null };
+      el.setPointerCapture(e.pointerId); el.classList.add("drag");
+    });
+    $("wg-grid").addEventListener("pointermove", (e) => {
+      if (!wgDrag) return;
+      const r = $("wg-grid").getBoundingClientRect(), d = wgDrag, t = d.base.find((x) => x.k === d.k);
+      const x = Math.max(0, Math.min(COLS - t.w, Math.floor((e.clientX - r.left) / d.cw) - d.dx)), y = Math.max(0, Math.floor((e.clientY - r.top) / (ROWH + GAP)) - d.dy);
+      if (d.at && d.at[0] === x && d.at[1] === y) return;
+      d.at = [x, y];
+      s.home_layout = lagonLayout(d.base.map((o) => (o.k === d.k ? { ...o, x, y } : o)), d.k);
+      const grid = $("wg-grid"), tmp = wgDrag; wgDrag = null; homeRender(); wgDrag = tmp;
+      grid.querySelector(`[data-tile="${d.k}"]`)?.classList.add("drag");
+    });
+    const wgEnd = async () => { if (!wgDrag) return; const k = wgDrag.k; wgDrag = null; await wgCommit(wgTiles(), k); };
+    $("wg-grid").addEventListener("pointerup", wgEnd);
+    $("wg-grid").addEventListener("pointercancel", wgEnd);
+    $("wg-grid").addEventListener("click", async (e) => {
+      const sz = e.target.closest("[data-sz]"), rm = e.target.closest("[data-rm]");
+      if (sz) { const [w, h] = sz.dataset.sz.split("x").map(Number); await wgCommit(wgTiles().map((t) => (t.k === sz.dataset.k ? { ...t, w, h, x: Math.min(t.x, COLS - w) } : t)), sz.dataset.k); }
+      if (rm) await wgCommit(wgTiles().filter((t) => t.k !== rm.dataset.rm), "");
+    });
+    $("wg-add").addEventListener("click", async (e) => {
+      const b = e.target.closest("[data-add]"); if (!b) return;
+      const sizes = WG[b.dataset.add].sizes, [w, h] = sizes[sizes.length > 1 ? 1 : 0];
+      await wgCommit([...wgTiles(), { k: b.dataset.add, x: 0, y: 99, w, h }], b.dataset.add);
+    });
+    $("clk-list").addEventListener("change", async (e) => {
+      const z = e.target.closest("[data-clk]"); if (!z) return;
+      const zs = new Set(s.home_clocks || []); z.checked ? zs.add(z.dataset.clk) : zs.delete(z.dataset.clk);
+      s.home_clocks = CLK_ZONES.map((x) => x[0]).filter((k) => zs.has(k)); homeRender(); await save();
     });
 
     async function save() {

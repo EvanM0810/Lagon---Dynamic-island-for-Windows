@@ -107,7 +107,7 @@ const S = {
   islandColor: "", // couleur de fond de l'île (réglages), "" = noir
   events: true, eventsFreq: "normal", eventsOff: [], evtNext: null, evtBusy: false, // animations de fête (réglages)
   weather: false, wxCity: "", wxLat: 0, wxLon: 0, wxFreq: "normal", wxOff: [], wx: null, wxAt: 0, wxNext: null, wxRetry: 0, wxFetching: false, // météo (réglages)
-  homeCards: ["game"], homeClocks: [], cd: {}, cdAt: {}, // cartes de l'accueil (réglages) et leurs données
+  homeLayout: [], homeClocks: [], cd: {}, cdAt: {}, // widgets de l'accueil (réglages) et leurs données
   hiddenTools: new Set(), // boutons de l'île masqués (réglages)
   mu: { open: false, tracks: [], now: null, q: "", loaded: false }, // « Ma musique »
   muVol: 100, // volume du lecteur de l'île (0-100), indépendant du volume Windows
@@ -213,7 +213,7 @@ function baseSize(view) {
       // Même largeur pour tous les onglets, et la hauteur ne rétrécit jamais tant que la souris est dessus :
       // sinon le bord de l'île passe sous le curseur, le survol se perd et l'île se referme.
       let h = S.cl.open ? 440 : S.gr.open ? grPanelHeight() : S.mu.open ? muPanelHeight() : S.clipOpen ? clipPanelHeight() : S.notifOpen ? notifPanelHeight() : S.mixerOpen ? mixerHeight() : S.picking ? 190
-        : (hasMedia() ? 236 + (volSrc() ? 26 : 0) + (lyricsOn() ? 48 : 0) + otherMedias().length * 38 : 140 + (S.lol ? 10 + lolCardHeight() : homeGame() && (S.game.running || S.game.last) ? 66 : 0) + cardsHeight())
+        : (hasMedia() ? 236 + (volSrc() ? 26 : 0) + (lyricsOn() ? 48 : 0) + otherMedias().length * 38 : 140 + (S.lol ? 10 + lolCardHeight() : 0) + cardsHeight())
           + (S.dls.length ? 6 + Math.min(2, S.dls.length) * 40 : 0)
           + (voiceOn() ? 8 + voiceH() : 0)
           + sessionsHeight();
@@ -2213,18 +2213,16 @@ function playedAgo(t) {
   if (s < 2 * 86400) return "Hier";
   return `Il y a ${Math.floor(s / 86400)} jours`;
 }
-function renderGameCard() {
-  const box = $("x-game");
+function gameTile() {
   const run = S.game.running, g = run || S.game.last;
-  box.style.display = g && homeGame() ? "" : "none";
-  if (!g || !homeGame()) return;
+  if (!g) return `<div class="hc empty">Aucun jeu récent</div>`;
   const icon = g.icon ? `<img class="g-icon" src="${g.icon}" alt="">` : `<div class="g-icon fb">${I.gamepad}</div>`;
   const sub = run ? `En jeu · ${playTime(run.since)}` : playedAgo(g.last);
-  setHTML(box, `<div class="g-card${g.cover ? " has-cover" : ""}"${g.cover ? ` style="--cover:url('${g.cover}')"` : ""}>
+  return `<div class="g-card${g.cover ? " has-cover" : ""}"${g.cover ? ` style="--cover:url('${g.cover}')"` : ""}>
       ${icon}
       <div class="g-text"><div class="g-sub${run ? " live" : ""}">${esc(sub)}</div><div class="g-name">${esc(g.name)}</div></div>
       ${run ? `<div class="g-live">${I.gamepad}</div>` : `<button class="g-play" data-game="${esc(g.key)}">${I.play}<span>Jouer</span></button>`}
-    </div>`, g.key + "|" + (run ? "r" : "l") + sub);
+    </div>`;
 }
 async function launchGame(btn) {
   const key = btn.dataset.game;
@@ -2255,15 +2253,12 @@ function applyGame(st) {
 }
 
 
-/* ---------- cartes d'accueil : météo (Open-Meteo), horloges, bitcoin (CoinGecko). Choisies dans les réglages ---------- */
-function homeGame() { return S.homeCards.includes("game"); }
-function cardVisible(k) {
-  if (!S.homeCards.includes(k)) return false;
-  if (k === "clocks") return S.homeClocks.length > 0;
-  return !!S.cd[k === "weather" ? "wx" : "btc"];
-}
+/* ---------- widgets de l'accueil : grille de 6 colonnes (mise en page choisie dans les réglages) ---------- */
+const WG_ROW = 56, WG_GAP = 10;
+const hasWidget = (k) => S.homeLayout.some((t) => t.k === k);
 function cardsHeight() {
-  return ["weather", "bitcoin"].filter(cardVisible).length * 84 + (cardVisible("clocks") ? 66 : 0);
+  const rows = S.homeLayout.reduce((m, t) => Math.max(m, t.y + t.h), 0);
+  return rows ? 10 + rows * WG_ROW + (rows - 1) * WG_GAP : 0;
 }
 function spark(v, mark) {
   const min = Math.min(...v), max = Math.max(...v), r = max - min || 1;
@@ -2272,45 +2267,64 @@ function spark(v, mark) {
   const m = mark != null ? pt(v[mark], mark) : null;
   return `<svg class="hc-spark" viewBox="0 0 100 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/>${m ? `<ellipse cx="${m[0].toFixed(1)}" cy="${m[1].toFixed(1)}" rx="1.6" ry="2.4"/>` : ""}</svg>`;
 }
+const wxIcon = (code, wind, day) => { const k = window.wxKey ? wxKey(code, wind || 0, day !== false) : null; const w = (window.LAGON_WX || []).find((x) => x.key === k); return w ? w.icon : ""; };
+const empty = (msg) => `<div class="hc empty">${msg}</div>`;
+function weatherTile(t) {
+  const demo = !!(T && T.demo);
+  if (!S.wxCity && !demo) return empty("Choisis ta ville dans les réglages (Météo)");
+  const w = S.cd.wx;
+  if (!w) return empty("Météo en chargement…");
+  const hi = Math.round(Math.max(...w.v)), lo = Math.round(Math.min(...w.v)), city = esc(S.wxCity ? S.wxCity.split(",")[0] : "Dole");
+  const head = t.w === 3
+    ? `<div class="hc-main"><div class="hc-big">${wxIcon(w.code, w.wind, w.day)} ${Math.round(w.now)}°</div><div class="hc-sub">${city}</div></div>`
+    : `<div class="hc-main"><div class="hc-big">${wxIcon(w.code, w.wind, w.day)} ${Math.round(w.now)}°</div><div class="hc-sub">${city}${t.h > 1 ? ` · ressenti ${Math.round(w.feel)}°` : ""}</div></div>${spark(w.v, w.i)}<div class="hc-main" style="min-width:0;text-align:right"><div class="hc-sub">${hi}° / ${lo}°</div></div>`;
+  if (t.h < 2) return `<div class="hc">${head}</div>`;
+  const days = w.days.map((d) => `<div class="hc-day"><span>${esc(d.name)}</span><b>${d.icon}</b><span>${d.hi}° / ${d.lo}°</span></div>`).join("");
+  return `<div class="hc col"><div class="hc-top">${head}</div><div class="hc-days">${days}</div></div>`;
+}
+function bitcoinTile(t) {
+  const b = S.cd.btc;
+  if (!b) return empty("Bitcoin en chargement…");
+  const last = b.v[b.v.length - 1], ch = ((last - b.v[0]) / b.v[0]) * 100;
+  return `<div class="hc"><div class="hc-main"><div class="hc-big">${Math.round(last).toLocaleString(LOC)} €</div><div class="hc-sub ${ch >= 0 ? "up" : "down"}">${t.w === 3 ? "" : "Bitcoin "}${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)} %${t.w === 3 ? "" : " (24 h)"}</div></div>${t.w === 3 ? "" : spark(b.v)}</div>`;
+}
+function clocksTile(t) {
+  if (!S.homeClocks.length) return empty("Choisis des villes dans les réglages");
+  const now = new Date(), cells = S.homeClocks.slice(0, t.w === 3 ? 2 : 3).map((z) => {
+    try {
+      const h = now.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit", timeZone: z });
+      return `<div class="hc-clk"><b>${h}</b><span>${esc(z.split("/").pop().replace(/_/g, " "))}</span></div>`;
+    } catch { return ""; }
+  });
+  return `<div class="hc row">${cells.join("")}</div>`;
+}
 function renderCards() {
-  const box = $("x-cards"), parts = [], key = [];
-  if (cardVisible("weather")) {
-    const w = S.cd.wx, lo = Math.round(Math.min(...w.v)), hi = Math.round(Math.max(...w.v));
-    parts.push(`<div class="hc"><div class="hc-main"><div class="hc-big">${Math.round(w.now)}°</div><div class="hc-sub">${esc(S.wxCity.split(",")[0] || "Météo")}</div></div>${spark(w.v, w.i)}<div class="hc-main" style="min-width:0;text-align:right"><div class="hc-sub">${hi}° / ${lo}°</div></div></div>`);
-    key.push("w" + Math.round(w.now) + w.v.length);
-  }
-  if (cardVisible("bitcoin")) {
-    const b = S.cd.btc, ch = ((b.v[b.v.length - 1] - b.v[0]) / b.v[0]) * 100;
-    parts.push(`<div class="hc"><div class="hc-main"><div class="hc-big">${Math.round(b.v[b.v.length - 1]).toLocaleString(LOC)} €</div><div class="hc-sub ${ch >= 0 ? "up" : "down"}">Bitcoin ${ch >= 0 ? "+" : "−"}${Math.abs(ch).toFixed(1)} % (24 h)</div></div>${spark(b.v)}</div>`);
-    key.push("b" + Math.round(b.v[b.v.length - 1]));
-  }
-  if (cardVisible("clocks")) {
-    const now = new Date(), cells = S.homeClocks.map((z) => {
-      try {
-        const t = now.toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit", timeZone: z });
-        return `<div class="hc-clk"><b>${t}</b><span>${esc(z.split("/").pop().replace(/_/g, " "))}</span></div>`;
-      } catch { return ""; }
-    });
-    parts.push(`<div class="hc row">${cells.join("")}</div>`);
-    key.push("c" + cells.join(""));
-  }
-  setHTML(box, parts.join(""), key.join("|"));
+  const box = $("x-cards");
+  const html = S.homeLayout.map((t) => {
+    const body = t.k === "game" ? gameTile() : t.k === "weather" ? weatherTile(t) : t.k === "bitcoin" ? bitcoinTile(t) : t.k === "clocks" ? clocksTile(t) : "";
+    return `<div class="wt" style="grid-column:${t.x + 1} / span ${t.w};grid-row:${t.y + 1} / span ${t.h}">${body}</div>`;
+  }).join("");
+  setHTML(box, html, html);
 }
 async function cardsTick() {
   const old = cardsHeight(), fresh = (k, ms) => Date.now() - (S.cdAt[k] || 0) < ms;
   const get = async (u) => { const r = await fetch(u, { cache: "no-store" }); if (!r.ok) throw new Error(r.status); return r.json(); };
   if (T && T.demo) { // démo du site : données d'exemple, rien n'est demandé
-    S.cd.wx = { now: 9, v: [5, 4, 4, 5, 7, 9, 11, 12, 11, 9, 8, 6], i: 5 };
+    S.cd.wx = { now: 9, feel: 6, code: 2, wind: 12, day: true, v: [5, 4, 4, 5, 7, 9, 11, 12, 11, 9, 8, 6], i: 5,
+      days: [{ name: "Sam.", icon: "🌧️", hi: 11, lo: 5 }, { name: "Dim.", icon: "☁️", hi: 9, lo: 4 }, { name: "Lun.", icon: "☀️", hi: 12, lo: 3 }] };
     S.cd.btc = { v: [88100, 88400, 87900, 88800, 89600, 89200, 90100, 90800, 90300, 91200] };
   } else {
-    if (S.homeCards.includes("weather") && (S.wxLat || S.wxLon) && !fresh("wx", 15 * 60e3)) {
+    if (hasWidget("weather") && (S.wxLat || S.wxLon) && !fresh("wx", 15 * 60e3)) {
       S.cdAt.wx = Date.now();
       try {
-        const j = await get(`https://api.open-meteo.com/v1/forecast?latitude=${S.wxLat.toFixed(2)}&longitude=${S.wxLon.toFixed(2)}&current=temperature_2m&hourly=temperature_2m&forecast_days=1&timezone=auto`);
-        S.cd.wx = { now: j.current.temperature_2m, v: j.hourly.temperature_2m, i: new Date().getHours() };
+        const j = await get(`https://api.open-meteo.com/v1/forecast?latitude=${S.wxLat.toFixed(2)}&longitude=${S.wxLon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&hourly=temperature_2m&daily=weather_code,temperature_2m_max,temperature_2m_min&forecast_days=3&timezone=auto`);
+        const c = j.current, dn = (d) => new Date(d + "T12:00").toLocaleDateString(LOC, { weekday: "short" });
+        S.cd.wx = { now: c.temperature_2m, feel: c.apparent_temperature, code: c.weather_code, wind: c.wind_speed_10m, day: c.is_day === 1,
+          v: j.hourly.temperature_2m.slice(0, 24), i: new Date().getHours(),
+          days: j.daily.time.map((d, i) => ({ name: dn(d), icon: wxIcon(j.daily.weather_code[i], 0, true), hi: Math.round(j.daily.temperature_2m_max[i]), lo: Math.round(j.daily.temperature_2m_min[i]) })) };
       } catch { S.cdAt.wx = Date.now() - 10 * 60e3; } // hors ligne : on garde l'ancien et on réessaie dans 5 min
     }
-    if (S.homeCards.includes("bitcoin") && !fresh("btc", 5 * 60e3)) {
+    if (hasWidget("bitcoin") && !fresh("btc", 5 * 60e3)) {
       S.cdAt.btc = Date.now();
       try {
         const j = await get("https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=eur&days=1");
@@ -2444,7 +2458,7 @@ function renderExpanded() {
   }
   renderSpVolume();
   renderOthers();
-  if (!hasMedia()) S.lol ? renderLolCard() : renderGameCard();
+  if (!hasMedia()) { if (S.lol) renderLolCard(); else $("x-game").style.display = "none"; }
   renderCards();
 
   // chips
@@ -3483,7 +3497,7 @@ async function loadUiConfig() {
       if (S.hiddenTools.has("music")) S.mu.open = false;
       if (S.hiddenTools.has("grab")) S.gr.open = false;
       if (S.hiddenTools.has("claude")) S.cl.open = false;
-      S.homeCards = c.home_cards || ["game"]; S.homeClocks = c.home_clocks || [];
+      S.homeLayout = c.home_layout || []; S.homeClocks = c.home_clocks || [];
       S.cdAt = {}; cardsTick();
       S.lyricsCompact = !!c.lyrics_compact;
       if (!S.showTimer) S.picking = false;
@@ -3525,7 +3539,7 @@ setInterval(() => {
   }
   if (S.game.running) {
     const gt = $("c-gtime"); if (gt && S.view === "compact") gt.textContent = playTime(S.game.running.since);
-    if (S.view === "expanded" && !hasMedia() && !S.lol) renderGameCard();
+    if (S.view === "expanded" && !hasMedia()) renderCards();
   }
   // le coach alterne entre ses conseils toutes les 6 s
   if (S.lol && ++S._lolTick % 6 === 0) {

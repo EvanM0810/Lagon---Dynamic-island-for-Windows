@@ -980,7 +980,7 @@
       const el = e.target.closest("[data-tile]"); if (!el) return;
       const t = wgTiles().find((x) => x.k === el.dataset.tile), r = $("wg-grid").getBoundingClientRect(), cw = (r.width - GAP * (COLS - 1)) / COLS + GAP;
       wgDrag = { k: t.k, cw, dx: Math.floor((e.clientX - r.left) / cw) - t.x, dy: Math.floor((e.clientY - r.top) / (ROWH + GAP)) - t.y, base: wgTiles().map((x) => ({ ...x })), at: null };
-      el.setPointerCapture(e.pointerId); el.classList.add("drag");
+      $("wg-grid").setPointerCapture(e.pointerId); el.classList.add("drag");
     });
     $("wg-grid").addEventListener("pointermove", (e) => {
       if (!wgDrag) return;
@@ -1002,13 +1002,17 @@
     });
     $("wg-add").addEventListener("click", async (e) => {
       const b = e.target.closest("[data-add]"); if (!b) return;
-      const sizes = WG[b.dataset.add].sizes, [w, h] = sizes[sizes.length > 1 ? 1 : 0];
-      await wgCommit([...wgTiles(), { k: b.dataset.add, x: 0, y: 99, w, h }], b.dataset.add);
+      await wgCommit(lagonAdd(wgTiles(), b.dataset.add), "");
     });
     $("clk-list").addEventListener("change", async (e) => {
       const z = e.target.closest("[data-clk]"); if (!z) return;
       const zs = new Set(s.home_clocks || []); z.checked ? zs.add(z.dataset.clk) : zs.delete(z.dataset.clk);
       s.home_clocks = CLK_ZONES.map((x) => x[0]).filter((k) => zs.has(k)); homeRender(); await save();
+    });
+
+    window.__TAURI__.event.listen("settings-changed", async () => { // la mise en page a pu changer depuis l'île
+      if (wgDrag) return;
+      try { s.home_layout = (await invoke("get_settings")).home_layout; homeRender(); } catch {}
     });
 
     async function save() {

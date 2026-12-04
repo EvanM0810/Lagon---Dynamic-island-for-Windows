@@ -1242,6 +1242,24 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 .hc-clk span { font-size: 11px; color: var(--fg3); white-space: nowrap; }
 .wt > .g-card { height: 100%; }
 
+/* mode édition des widgets (bouton à droite de l'heure) */
+.x-edit { margin-left: auto; align-self: center; display: flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: var(--fg2); font-size: 12px; font-weight: 600; transition: background 0.2s, color 0.2s; }
+.x-edit:hover { background: rgba(255, 255, 255, 0.18); color: var(--fg1, #fff); }
+.x-edit.on { background: #fff; color: #000; }
+.x-edit svg { width: 14px; height: 14px; }
+.x-cards.editing { touch-action: none; user-select: none; }
+.wt.ghost { border-radius: 14px; border: 1px dashed rgba(255, 255, 255, 0.16); }
+.wt.edit { position: relative; cursor: grab; z-index: 1; }
+.wt.edit.drag { cursor: grabbing; z-index: 2; filter: brightness(1.25); }
+.wt.edit > :first-child { pointer-events: none; outline: 1.5px solid rgba(255, 255, 255, 0.35); border-radius: 16px; }
+.wt-rm { position: absolute; top: -6px; left: -6px; width: 20px; height: 20px; border-radius: 10px; background: #ff453a; color: #fff; font-size: 14px; line-height: 1; z-index: 3; display: grid; place-items: center; }
+.wt-rs { position: absolute; right: -4px; bottom: -4px; width: 22px; height: 22px; border-radius: 11px; background: #fff; z-index: 3; cursor: nwse-resize; display: grid; place-items: center; }
+.wt-rs::after { content: ""; width: 8px; height: 8px; border-right: 2px solid #000; border-bottom: 2px solid #000; margin: -2px 0 0 -2px; }
+.x-addbar { display: flex; flex-wrap: wrap; gap: 6px; }
+.x-addbar:not(:empty) { margin-top: 10px; }
+.x-addbar button { height: 28px; padding: 0 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.1); color: var(--fg2); font-size: 12px; font-weight: 600; }
+.x-addbar button:hover { background: rgba(255, 255, 255, 0.18); }
+
 /* ---------------- coach League of Legends ---------------- */
 .c-mid.lol { font-weight: 600; }
 .c-mid.k-danger { color: #ff9f6b; }

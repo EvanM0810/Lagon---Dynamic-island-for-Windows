@@ -126,6 +126,7 @@
     },
     clear_background: function () { bgData = ""; bgRev++; emit("settings-changed", null); return null; },
     get_background: function () { return bgData || null; },
+    save_home_layout: function (a) { settings.home_layout = a.layout; emit("settings-changed", null); return null; },
     save_settings: function (a) {
       if (a && a.s) {
         settings = Object.assign(settings, a.s);

@@ -862,6 +862,14 @@ fn get_background() -> Option<String> {
     Some(format!("data:{mime};base64,{}", B64.encode(bytes)))
 }
 
+/// Mise en page de l'accueil, enregistrée directement depuis l'île (mode édition des widgets).
+#[tauri::command]
+fn save_home_layout(app: AppHandle, layout: Vec<config::Tile>) -> Result<(), String> {
+    config::update(|c| c.home_layout = clean_layout(layout))?;
+    let _ = app.emit("settings-changed", ());
+    Ok(())
+}
+
 #[tauri::command]
 fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
     osd::set_enabled(s.osd);
@@ -1085,6 +1093,7 @@ fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
             set_island_rects,
+            save_home_layout,
             save_background,
             clear_background,
             get_background,

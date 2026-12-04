@@ -18,3 +18,12 @@ window.lagonLayout = function (tiles, fixedKey) {
   });
   return placed;
 };
+/* Ajoute un widget à la suite des autres : premier emplacement libre, en lisant de haut en bas puis de gauche à droite. */
+window.lagonAdd = function (tiles, k) {
+  const sizes = window.LAGON_WIDGETS[k].sizes, [w, h] = sizes[sizes.length > 1 ? 1 : 0];
+  const hit = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
+  for (let y = 0; ; y++) for (let x = 0; x + w <= window.LAGON_COLS; x++) {
+    const n = { k, x, y, w, h };
+    if (!tiles.some((t) => hit(n, t))) return [...tiles, n];
+  }
+};

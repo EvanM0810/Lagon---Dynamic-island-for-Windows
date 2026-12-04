@@ -88,6 +88,10 @@ pub struct Config {
     pub weather_freq: String,
     /// Conditions désactivées (clés : grand_soleil, soleil_couvert, nuageux, pluie, orage, vent).
     pub weather_off: Vec<String>,
+    /// Cartes de l'accueil de l'île (game, weather, clocks, bitcoin), dans l'ordre d'affichage.
+    pub home_cards: Vec<String>,
+    /// Fuseaux horaires de la carte « Horloges » (noms IANA, 3 au plus).
+    pub home_clocks: Vec<String>,
     /// Appli développeur Discord de l'utilisateur (salon vocal via le RPC local).
     pub discord_client_id: String,
     /// Secret client Discord chiffré DPAPI.
@@ -151,6 +155,8 @@ impl Default for Config {
             weather_lon: 0.0,
             weather_freq: "normal".into(),
             weather_off: vec![],
+            home_cards: vec!["game".into()],
+            home_clocks: vec![],
             discord_client_id: String::new(),
             discord_secret_enc: String::new(),
             discord_refresh_enc: String::new(),

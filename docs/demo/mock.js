@@ -104,7 +104,7 @@
   /* ---------- réglages (pour settings.html) ---------- */
   var settings = {
     lang: LANG, launchers: [{ name: "VS Code", target: "code" }, { name: "Chrome", target: "chrome" }, { name: "Spotify", target: "spotify" }],
-    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], bg: false, bg_media: "", bg_vignette: "none", bg_pos: "center", weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
+    tool_color: "", clock_font: "", clock_color: "", island_color: "", events: true, events_freq: "normal", events_off: [], bg: false, bg_media: "", bg_vignette: "none", bg_pos: "center", weather: false, weather_city: "", weather_lat: 0, weather_lon: 0, weather_freq: "normal", weather_off: [], home_cards: ["game", "weather", "bitcoin", "clocks"], home_clocks: ["America/New_York", "Asia/Tokyo"], accounts: ["demo@exemple.com"], hidden_tools: [], notif_blocklist: [], music_app: "spotify", music_custom: "",
     autostart: true, osd: true, show_timer: true, claude_dir: "", yt_cookies: ""
   };
 
@@ -114,7 +114,7 @@
   var BG_MIME = { png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", gif: "image/gif", webp: "image/webp", mp4: "video/mp4", webm: "video/webm" };
   var handlers = {
     get_ui_config: function () {
-      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, bg: !!bgData, bg_media: bgData ? "demo-bg" + bgRev : "", bg_vignette: settings.bg_vignette, bg_pos: settings.bg_pos, weather: settings.weather, weather_city: settings.weather_city, weather_lat: settings.weather_lat, weather_lon: settings.weather_lon, weather_freq: settings.weather_freq, weather_off: settings.weather_off, spotify: false, lyrics_compact: false,
+      return { lang: LANG, hide_in_fullscreen: false, show_timer: true, music_app: "", tool_color: "", clock_font: settings.clock_font, clock_color: settings.clock_color, island_color: settings.island_color, events: settings.events, events_freq: settings.events_freq, events_off: settings.events_off, bg: !!bgData, bg_media: bgData ? "demo-bg" + bgRev : "", bg_vignette: settings.bg_vignette, bg_pos: settings.bg_pos, weather: settings.weather, weather_city: settings.weather_city, weather_lat: settings.weather_lat, weather_lon: settings.weather_lon, weather_freq: settings.weather_freq, weather_off: settings.weather_off, home_cards: settings.home_cards, home_clocks: settings.home_clocks, spotify: false, lyrics_compact: false,
         launchers: settings.launchers, hidden_tools: ["region", "full", "volume", "grab", "music", "claude"] };
     },
     get_settings: function () { return settings; },
@@ -199,7 +199,7 @@
   }
   // emit : depuis la fenêtre des réglages, le message est transmis à l'île par la page parente
   function emitOut(name, payload) { if (IS_SETTINGS) { post({ t: "evt", name: name, payload: payload }); } else { emit(name, payload); } return Promise.resolve(); }
-  window.__TAURI__ = { core: { invoke: invoke }, event: { listen: listen, emit: emitOut } };
+  window.__TAURI__ = { demo: true, core: { invoke: invoke }, event: { listen: listen, emit: emitOut } };
 
   /* ---------- survol : à la place de Rust (hit-test sur les zones de l'île) ---------- */
   function inRects(x, y) {

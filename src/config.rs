@@ -102,6 +102,8 @@ pub struct Config {
     pub osd: bool,
     /// Paroles synchronisées à la place du titre dans la vue compacte.
     pub lyrics_compact: bool,
+    /// Boutons du bas de l'île centrés.
+    pub center_tools: bool,
     /// Dossier de travail de la mini-session Claude Code (vide = Documents).
     pub claude_dir: String,
     /// Notifications Windows seulement dans l'île : bannières et centre de notifications décochés pour toutes les applis.
@@ -162,6 +164,7 @@ impl Default for Config {
             discord_refresh_enc: String::new(),
             osd: true,
             lyrics_compact: false,
+            center_tools: false,
             claude_dir: String::new(),
             notif_island_only: true,
             notif_sound: true,

@@ -722,6 +722,8 @@ struct SettingsDto {
     osd: bool,
     #[serde(default)]
     lyrics_compact: bool,
+    #[serde(default)]
+    center_tools: bool,
     #[serde(default = "yes")]
     notif_island_only: bool,
     #[serde(default = "yes")]
@@ -780,6 +782,7 @@ fn get_settings() -> SettingsDto {
         home_clocks: c.home_clocks,
         osd: c.osd,
         lyrics_compact: c.lyrics_compact,
+        center_tools: c.center_tools,
         notif_island_only: c.notif_island_only,
         notif_sound: c.notif_sound,
         hidden_tools: c.hidden_tools,
@@ -909,6 +912,7 @@ fn save_settings(app: AppHandle, s: SettingsDto) -> Result<(), String> {
             .collect();
         c.osd = s.osd;
         c.lyrics_compact = s.lyrics_compact;
+        c.center_tools = s.center_tools;
         c.notif_island_only = s.notif_island_only;
         c.notif_sound = s.notif_sound;
         c.hidden_tools = s.hidden_tools;
@@ -954,7 +958,7 @@ fn remove_gmail(app: AppHandle, email: String) -> Result<(), String> {
 #[tauri::command]
 fn get_ui_config() -> serde_json::Value {
     let c = config::get();
-    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "bg": !c.bg_media.is_empty(), "bg_media": c.bg_media, "bg_vignette": c.bg_vignette, "bg_pos": c.bg_pos, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "home_cards": c.home_cards, "home_clocks": c.home_clocks, "lyrics_compact": c.lyrics_compact, "hidden_tools": c.hidden_tools, "lang": config::lang() })
+    serde_json::json!({ "hide_in_fullscreen": c.hide_in_fullscreen, "spotify": spotify::is_connected(), "show_timer": c.show_timer, "music_app": c.music_app, "launchers": c.launchers.iter().map(|l| serde_json::json!({ "name": l.name, "icon": l.icon, "color": l.color })).collect::<Vec<_>>(), "tool_color": c.tool_color, "clock_font": c.clock_font, "clock_color": c.clock_color, "island_color": c.island_color, "events": c.events, "events_freq": c.events_freq, "events_off": c.events_off, "bg": !c.bg_media.is_empty(), "bg_media": c.bg_media, "bg_vignette": c.bg_vignette, "bg_pos": c.bg_pos, "weather": c.weather, "weather_city": c.weather_city, "weather_lat": c.weather_lat, "weather_lon": c.weather_lon, "weather_freq": c.weather_freq, "weather_off": c.weather_off, "home_cards": c.home_cards, "home_clocks": c.home_clocks, "lyrics_compact": c.lyrics_compact, "center_tools": c.center_tools, "hidden_tools": c.hidden_tools, "lang": config::lang() })
 }
 
 #[tauri::command]

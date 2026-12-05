@@ -139,7 +139,7 @@ fn run(app: AppHandle) {
 }
 
 fn browser_maximized(island: HWND) -> Option<bool> {
-    const BROWSERS: [&str; 6] = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe"];
+    const BROWSERS: [&str; 11] = ["chrome.exe", "msedge.exe", "firefox.exe", "brave.exe", "opera.exe", "vivaldi.exe", "duckduckgo.exe", "zen.exe", "arc.exe", "chromium.exe", "librewolf.exe"];
     unsafe {
         let fg = GetForegroundWindow();
         if fg == island {

@@ -358,6 +358,8 @@ window.I18N_EN = {
 "Ouvrir le dossier Musique\\Ma musique (tu peux aussi y glisser tes MP3)": "Open the Music\\Ma musique folder (you can also drop your MP3s there)",
 "Ouvrir le dossier des captures": "Open screenshots folder",
 "Paroles dans l'île compacte": "Lyrics in the compact island",
+"Centrer les boutons": "Center the buttons",
+"Place les boutons du bas de l'île au milieu au lieu de la gauche.": "Puts the island's bottom buttons in the middle instead of the left.",
 "Partager": "Share",
 "Pas de connexion au site.": "Can't connect to the site.",
 "Pas de réponse : accepte la fenêtre « Autoriser » dans Discord": "No response: accept the “Authorize” window in Discord",

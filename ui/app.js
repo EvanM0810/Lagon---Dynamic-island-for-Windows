@@ -123,6 +123,7 @@ const S = {
   sessions: [], // sessions Claude Code suivies par les hooks
   lyrics: { key: null, lines: null }, // paroles synchronisées du morceau affiché
   lyricsCompact: false,
+  titleKey: "", titleUntil: 0, // titre affiché 4 s dans l'île compacte quand la musique change
   clipQ: "", // recherche dans le presse-papiers
   voice: null, // salon vocal Discord { linked, channel, members, mute, deaf, me }
   picking: false,
@@ -151,10 +152,12 @@ function baseActivities() {
   if (S.game.running) list.push("game");
   if (voiceOn()) list.push("voice");
   const mediaActive = hasMedia() && (S.media.playing || Date.now() - S.lastPlayingAt < 45000);
-  if (mediaActive && S.media.playing) list.push("media");
+  // la musique n'occupe l'île compacte que 4 s à chaque changement de titre (sinon l'heure reste visible), ou en continu avec les paroles
+  const mediaShown = mediaActive && (lyricsCompactOn() || S.titleUntil > Date.now());
+  if (mediaShown && S.media.playing) list.push("media");
   if (S.media2) list.push("media2");
   if (S.timer) list.push("timer");
-  if (mediaActive && !S.media.playing) list.push("media");
+  if (mediaShown && !S.media.playing) list.push("media");
   if (S.phone.connected && S.phone.battery != null) list.push("phone");
   return list;
 }
@@ -2964,6 +2967,11 @@ function applyMedias() {
   const keepOk = keepAlive && (isMusic(keep) || !music.length);
   const main = sel || (keepOk ? keep : null) || music.find((m) => m.current) || music[0] || playing.find((m) => m.current) || playing[0] || keep || list.find((m) => m.current) || list[0] || null;
   S.media = main;
+  const tk = main ? main.artist + "|" + main.title : "";
+  if (tk !== S.titleKey) {
+    S.titleKey = tk;
+    if (main && main.playing && main.title) { S.titleUntil = now + 4000; setTimeout(render, 4100); }
+  }
   S.media2 = (main && playing.find((m) => m !== main)) || null;
   if (main && main.playing) S.lastPlayingAt = now;
   if (main && main.art && main.art !== S.accentArt) computeAccent(main.art);
@@ -3487,6 +3495,7 @@ async function loadUiConfig() {
       S.homeCards = c.home_cards || ["game"]; S.homeClocks = c.home_clocks || [];
       S.cdAt = {}; cardsTick();
       S.lyricsCompact = !!c.lyrics_compact;
+      document.body.classList.toggle("tools-center", !!c.center_tools);
       if (!S.showTimer) S.picking = false;
       S.spOn = !!c.spotify;
       if (!S.spOn) S.sp = null;

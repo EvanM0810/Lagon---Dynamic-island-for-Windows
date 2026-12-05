@@ -14,7 +14,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 
-const REPO: &str = "EvanM0810/Lagon---Dynamic-island-for-windows";
+const REPO: &str = "EvanM0810/Lagon---Dynamic-island-for-Windows";
 /// Chaque Release du dépôt de Lagon doit contenir Lagon.exe et Lagon.exe.sha256. Tant qu'aucune n'est publiée,
 /// la vérification reçoit un 404 et ne fait rien. Les versions du projet d'origine ne sont jamais proposées.
 const UPDATES_ENABLED: bool = true;
@@ -194,7 +194,7 @@ pub fn check() -> Result<Option<Update>, String> {
     let asset = |name: &str| {
         r["assets"].as_array().into_iter().flatten().find(|a| a["name"].as_str() == Some(name)).and_then(|a| {
             let u = a["browser_download_url"].as_str()?;
-            u.starts_with(&prefix).then(|| (u.to_string(), a["size"].as_u64().unwrap_or(0)))
+            u.to_lowercase().starts_with(&prefix.to_lowercase()).then(|| (u.to_string(), a["size"].as_u64().unwrap_or(0)))
         })
     };
     let (Some((exe_url, size)), Some((sha_url, _))) = (asset("Lagon.exe"), asset("Lagon.exe.sha256")) else {

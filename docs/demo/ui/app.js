@@ -152,12 +152,10 @@ function baseActivities() {
   if (S.game.running) list.push("game");
   if (voiceOn()) list.push("voice");
   const mediaActive = hasMedia() && (S.media.playing || Date.now() - S.lastPlayingAt < 45000);
-  // la musique n'occupe l'île compacte que 4 s à chaque changement de titre (sinon l'heure reste visible), ou en continu avec les paroles
-  const mediaShown = mediaActive && (lyricsCompactOn() || S.titleUntil > Date.now());
-  if (mediaShown && S.media.playing) list.push("media");
+  if (mediaActive && S.media.playing) list.push("media");
   if (S.media2) list.push("media2");
   if (S.timer) list.push("timer");
-  if (mediaShown && !S.media.playing) list.push("media");
+  if (mediaActive && !S.media.playing) list.push("media");
   if (S.phone.connected && S.phone.battery != null) list.push("phone");
   return list;
 }
@@ -356,9 +354,13 @@ function compactLabel() {
   if (activities()[0] === "game") return S.lol ? lolTip().text : S.game.running.name || "";
   const m = compactMedia();
   if (!m) return "";
-  if (activities()[0] === "media" && lyricsCompactOn()) {
-    const l = lyricLine(0);
-    if (l) return l;
+  if (activities()[0] === "media") {
+    if (lyricsCompactOn()) {
+      const l = lyricLine(0);
+      if (l) return l;
+    }
+    // au milieu : l'heure, sauf 4 s avec le titre à chaque changement de morceau
+    if (S.titleUntil <= Date.now()) return new Date().toLocaleTimeString(LOC, { hour: "2-digit", minute: "2-digit" });
   }
   return (m.duration > 0 ? m.title : m.artist || m.title) || "";
 }
@@ -3546,7 +3548,7 @@ setInterval(() => {
 
 setInterval(() => {
   if (S.view === "expanded") { updateProgress(); updateLyric(); }
-  else if (S.view === "compact" && lyricsCompactOn() && activities()[0] === "media") {
+  else if (S.view === "compact" && activities()[0] === "media") {
     const mid = $("c-mid"), label = compactLabel();
     if (mid.textContent !== label) {
       if (lyricLine(0)) setKaraoke(mid, label);

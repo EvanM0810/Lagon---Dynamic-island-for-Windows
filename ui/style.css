@@ -965,7 +965,7 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 }
 .chip.show { display: flex; }
 .chip svg { width: 15px; height: 15px; }
-.clock-chip { display: flex; background: none; font-family: var(--clock-font, inherit); color: var(--clock-color, var(--fg2)); padding-right: 2px; font-weight: 500; }
+.clock-chip { display: none; background: none; font-family: var(--clock-font, inherit); color: var(--clock-color, var(--fg2)); padding-right: 2px; font-weight: 500; }
 .timer-chip { color: var(--orange); background: rgba(255, 159, 10, 0.15); }
 .timer-chip:hover { background: rgba(255, 69, 58, 0.25); color: #ff6961; }
 

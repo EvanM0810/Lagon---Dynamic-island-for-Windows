@@ -96,9 +96,38 @@
       pushClips();
     }
   };
+  /* ---------- scènes choisies par les onglets du site ----------
+     S, setHover, dismiss, render et hoverTimer sont les variables globales de la vraie interface (ui/app.js). */
+  var sceneT = null;
+  function resetIsland() {
+    if (typeof S === "undefined") return false;
+    clearTimeout(hoverTimer);
+    S.queue = [];
+    if (S.current) dismiss();
+    if (Object.keys(pending).length) { pending = {}; emit("permissions", []); }
+    if (session) { session = null; pushSessions(); }
+    setHover(false);
+    return true;
+  }
+  var SCENES = {
+    idle: function () {},
+    music: function () {},
+    launchers: function () { setHover(true); },
+    notifs: demo.notif,
+    code: demo.code,
+    clip: function () { setHover(true); S.clipOpen = true; render(); },
+    perm: askPermission
+  };
+  function playScene(name) {
+    if (!SCENES[name] || !resetIsland()) return;
+    clearTimeout(sceneT);
+    // laisse l'île se refermer avant d'afficher la scène suivante
+    sceneT = setTimeout(SCENES[name], 420);
+  }
   window.addEventListener("message", function (e) {
     var d = e.data;
     if (d && d.lagonCmd && demo[d.lagonCmd]) demo[d.lagonCmd]();
+    if (d && d.lagonScene) playScene(d.lagonScene);
   });
 
   /* ---------- réglages (pour settings.html) ---------- */
@@ -175,7 +204,7 @@
       }
       return null;
     },
-    open_settings: function () { post({ t: "settings" }); return null; },
+    open_settings: function () { toast("Les réglages s'ouvrent dans l'application (pas dans la démo)", "Settings open in the app (not in the demo)"); return null; },
     open_url: function (a) { toast("Ouverture de " + (a && a.url) + " (démo)", "Opening " + (a && a.url) + " (demo)"); return null; },
     open_launcher: function (a) {
       var l = settings.launchers[(a && a.index) || 0];

@@ -1,16 +1,27 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Lagon — Dynamic Island pour Windows</title>
-<meta name="description" content="Lagon met une île vivante en haut de ton écran Windows : musique, notifications, Claude Code, lancement rapide.">
-<meta property="og:title" content="Lagon — Dynamic Island pour Windows">
-<meta property="og:description" content="Une île vivante en haut de ton écran : musique, notifications, Claude Code, lancement rapide.">
-<meta property="og:image" content="https://evanm0810.com/logo.png">
+<meta name="description" content="Lagon apporte une Dynamic Island à Windows 10 et 11 : musique, notifications, codes de vérification Gmail, presse-papiers et Claude Code, en haut de l'écran. Gratuit et open source.">
+<meta name="theme-color" content="#090B0D">
+<link rel="canonical" href="https://evanm0810.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://evanm0810.com/">
 <meta property="og:site_name" content="Lagon">
+<meta property="og:title" content="Lagon — Dynamic Island pour Windows">
+<meta property="og:description" content="Ta musique, tes notifications, tes codes et Claude Code, réunis dans une île discrète en haut de l'écran. Gratuit et open source.">
+<meta property="og:image" content="https://evanm0810.com/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Lagon, Dynamic Island pour Windows">
+<meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"WebSite","name":"Lagon","alternateName":["Lagon Dynamic Island","Lagon — Dynamic Island for Windows"],"url":"https://evanm0810.com/"}
+{"@context":"https://schema.org","@graph":[
+{"@type":"WebSite","name":"Lagon","alternateName":["Lagon Dynamic Island","Lagon — Dynamic Island for Windows"],"url":"https://evanm0810.com/"},
+{"@type":"SoftwareApplication","name":"Lagon","alternateName":"Lagon — Dynamic Island for Windows","description":"Une Dynamic Island pour Windows : musique, notifications, codes de vérification, presse-papiers et Claude Code en haut de l'écran.","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"0.2.1","license":"https://opensource.org/licenses/MIT","url":"https://evanm0810.com/","downloadUrl":"https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe","image":"https://evanm0810.com/logo.png","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"}}
+]}
 </script>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -18,487 +29,1024 @@
 <link rel="icon" type="image/png" sizes="96x96" href="favicon-96.png">
 <link rel="icon" type="image/png" sizes="192x192" href="favicon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="fonts/geist.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+// le contenu reste visible si le script principal ne démarre pas
+document.documentElement.classList.replace("no-js","js");
+window.__rv=setTimeout(function(){document.documentElement.classList.add("rv-all")},2500);
+</script>
 <style>
+/* ===== Polices (auto-hébergées, sous-ensemble latin) ===== */
+@font-face{font-family:"Geist";src:url(fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Geist Mono";src:url(fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
+
+/* ===== Design system ===== */
 :root{
-  --bg:#0a1020; --bg2:#0f1830; --card:rgba(255,255,255,.045); --line:rgba(255,255,255,.1);
-  --fg:#f4f6fb; --fg2:rgba(244,246,251,.66); --fg3:rgba(244,246,251,.42);
-  --sun:#f79c59; --sun2:#ffbf80; --lagoon:#4fd1c5; --lagoon2:#3b7f95;
+  color-scheme:dark;
+  /* couleurs */
+  --bg:#090B0D; --bg-2:#0D1013; --surface:#121619; --surface-2:#191D21; --line:#252C30; --line-soft:#1B2024;
+  --fg:#F4F7F8; --fg-2:#A1A7AD; --fg-3:#7F878E;
+  --accent:#4FD1C5; --accent-hi:#7DE3D9; --accent-ink:#03201D; --sun:#F79C59;
+  --island:#000;
+  /* typo */
+  --font:"Geist","Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;
+  --mono:"Geist Mono","Cascadia Mono",Consolas,monospace;
+  --win:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif; /* police de l'île, comme dans Windows */
+  --t-hero:clamp(38px,6.6vw,88px); --t-h2:clamp(32px,4.4vw,56px); --t-h3:clamp(20px,1.9vw,24px);
+  --t-lead:clamp(17px,1.6vw,20px); --t-body:16px; --t-small:14px; --t-micro:12.5px;
+  /* espacements (base 4) */
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px; --s7:48px; --s8:64px; --s9:96px; --s10:144px;
+  --r-sm:10px; --r:16px; --r-lg:24px; --r-xl:32px;
+  --page:1200px; --gutter:clamp(16px,4vw,40px);
   --ease:cubic-bezier(.22,1,.36,1);
+  --nav-h:60px;
 }
-*{box-sizing:border-box;margin:0;padding:0}
-:root{color-scheme:dark}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--fg);font-family:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,sans-serif;line-height:1.55;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+*,*::before,*::after{box-sizing:border-box}
+*{margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 16px);-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--fg);font:400 var(--t-body)/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden;font-feature-settings:"ss01"}
+img,svg{display:block}
 a{color:inherit;text-decoration:none}
-.wrap{width:min(1080px,92vw);margin:0 auto}
-/* fond */
-.bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,var(--bg2),var(--bg) 55%)}
-/* nav */
-nav{position:sticky;top:0;z-index:20;backdrop-filter:blur(14px);background:rgba(10,16,32,.6);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:600}
-.brand img{width:30px;height:30px;border-radius:8px}
-.links{display:flex;align-items:center;gap:22px;font-size:14px;color:var(--fg2)}
-.links a:hover{color:var(--fg)}
-.lang{border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-size:13px;background:none;color:var(--fg);cursor:pointer}
-.lang:hover{border-color:var(--fg3)}
-@media(max-width:640px){.links .hide-s{display:none}}
-/* hero */
-.hero{padding:72px 0 40px}
-.hero .stage+.triggers{margin-top:2px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:48px;align-items:center}
-.stage{height:150px;position:relative}
-@media(max-width:860px){.hero .wrap{grid-template-columns:1fr;gap:32px}.hero{padding-top:48px}}
-.island{position:absolute;left:50%;top:8px;transform:translateX(-50%);background:#000;color:#fff;overflow:hidden;
-  width:124px;height:32px;border-radius:16px;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 22px 60px rgba(0,0,0,.55);
-  transition:width .6s var(--ease),height .6s var(--ease),border-radius .6s var(--ease);text-align:left}
-.island .scene{position:absolute;inset:0;padding:14px 16px;opacity:0;transform:scale(.96);transition:opacity .35s,transform .5s var(--ease);pointer-events:none;display:flex;align-items:center;gap:12px}
-.island .scene.on{opacity:1;transform:none;transition-delay:.18s}
-.cover{width:54px;height:54px;border-radius:12px;flex:none;background:linear-gradient(135deg,var(--sun),#c2456b 60%,#3b2a7a)}
-.meta{min-width:0;flex:1}
-.t1{font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.t2{font-size:12.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bar{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:9px;overflow:hidden}
-.bar i{display:block;height:100%;width:38%;background:#fff;border-radius:2px;animation:prog 6s linear infinite}
-@keyframes prog{from{width:12%}to{width:92%}}
-.times{display:flex;justify-content:space-between;font-size:10.5px;color:rgba(255,255,255,.5);margin-top:4px}
-.dot{width:10px;height:10px;border-radius:50%;flex:none}
-.pulse{animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.45}}
-.btn-row{display:flex;gap:8px;margin-top:10px}
-.pill{border-radius:999px;padding:6px 16px;font-size:13px;font-weight:600}
-.ok{background:#30d158;color:#04210d}.no{background:rgba(255,255,255,.14)}
-button.pill{border:0;font-family:inherit;color:inherit;line-height:inherit}button.pill.ok{color:#04210d}
-.island .scene.on .pill{pointer-events:auto;cursor:pointer;transition:transform .15s,filter .15s}
-.island .scene.on .pill:hover{transform:scale(1.06);filter:brightness(1.12)}
-.gm{width:40px;height:40px;border-radius:10px;flex:none;background:#fff;display:grid;place-items:center}
-.gm svg{width:24px;height:24px;fill:none;stroke:#ea4335;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.res{justify-content:center;font-weight:600;font-size:15px}
-.res svg{width:22px;height:22px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
-.mini{position:absolute;inset:0;display:flex;align-items:center;justify-content:space-between;padding:0 12px;opacity:0;transition:opacity .3s}
-.island.compact .mini{opacity:1}
-.hero h1{font-size:clamp(36px,4.4vw,48px);line-height:1.08;letter-spacing:-1.2px;text-wrap:balance}
-.grad{color:var(--fg2)}
-.hero p.lead{font-size:clamp(16px,1.8vw,19px);color:var(--fg2);max-width:520px;margin:20px 0 0}
-.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:32px}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 24px;border-radius:10px;font-weight:600;font-size:15px;transition:background-color .2s,border-color .2s}
-.btn.main{background:var(--sun);color:#2a1405}
-.btn.main:hover{background:var(--sun2)}
-.btn.sec{border:1px solid var(--line);background:var(--card)}
-.btn.sec:hover{border-color:var(--fg3)}
-.sub{font-size:13px;color:var(--fg3);margin-top:16px}
-/* démo jouable */
-.triggers{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}
-.triggers button{font:inherit;font-size:13px;font-weight:600;color:var(--fg2);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer;transition:color .2s,border-color .2s,background-color .2s}
-.triggers button:hover{color:var(--fg);border-color:var(--fg3)}
-.triggers button.act{color:#2a1405;background:var(--sun);border-color:transparent}
-.hint{font-size:12.5px;color:var(--fg3);margin-top:12px}
-/* accent */
-.accents{display:flex;gap:6px;align-items:center;padding-left:16px;border-left:1px solid var(--line)}
-.swatch{width:12px;height:12px;border-radius:50%;border:0;padding:0;cursor:pointer;opacity:.55;transition:opacity .2s,box-shadow .2s}
-.swatch:hover{opacity:1}.swatch.on{opacity:1;box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--fg2)}
-/* démo : faux bureau + vraie interface */
-.desk{position:relative;width:min(1080px,92vw);height:clamp(400px,54vw,580px);margin:34px auto 0;border-radius:20px;overflow:hidden;border:1px solid var(--line);
-  box-shadow:0 30px 80px rgba(0,0,0,.5);background:linear-gradient(180deg,#0c1530 0%,#16213f 40%,#2b3045 58%,color-mix(in srgb,var(--sun) 42%,#2b3045) 62%,#12303f 62.4%,#0d2231 80%,#09151f 100%)}
-.win{position:absolute;left:5%;top:25%;width:56%;height:62%;background:rgba(16,22,40,.92);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 20px 50px rgba(0,0,0,.45)}
-.win .bar2{display:flex;align-items:center;gap:7px;height:32px;padding:0 12px;background:rgba(255,255,255,.05);border-bottom:1px solid var(--line);font-size:12px;color:var(--fg3)}
-.win .bar2 i{width:10px;height:10px;border-radius:50%}
-.win .bar2 span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.win .code2{flex:1;padding:12px 14px;display:flex;flex-direction:column;gap:7px;min-height:0;overflow:hidden}
-.win .code2 b{display:block;height:7px;border-radius:4px;background:rgba(255,255,255,.14)}
-.term{height:46%;border-top:1px solid var(--line);background:rgba(0,0,0,.35);padding:8px 12px;font:12px/1.55 ui-monospace,Consolas,monospace;color:#cfd8ee;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
-.term div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.term .ask{color:var(--sun2)}.term .ok{background:none;color:#30d158}.term .no{background:none;color:#ff6b6b}.term .done{color:var(--lagoon)}.term .out{color:var(--fg3)}
-.taskbar{position:absolute;left:0;right:0;bottom:0;height:42px;background:rgba(10,16,32,.72);backdrop-filter:blur(14px);border-top:1px solid var(--line);display:flex;align-items:center;justify-content:center;gap:12px}
-.taskbar i{width:22px;height:22px;border-radius:6px;background:rgba(255,255,255,.16)}
-.taskbar i:nth-child(2){background:color-mix(in srgb,var(--sun) 55%,transparent)}
-.taskbar .clk{position:absolute;right:16px;font-size:12px;color:var(--fg2);font-variant-numeric:tabular-nums}
-.isl{position:absolute;top:0;left:50%;width:640px;height:470px;border:0;background:transparent;transform-origin:top center;pointer-events:none;color-scheme:dark}
-.dtoast{position:absolute;left:50%;bottom:56px;transform:translate(-50%,12px);background:rgba(0,0,0,.82);border:1px solid var(--line);border-radius:999px;padding:8px 18px;font-size:13px;color:var(--fg);opacity:0;transition:opacity .3s,transform .3s var(--ease);pointer-events:none;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis}
-.dtoast.on{opacity:1;transform:translate(-50%,0)}
-.sim{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:16px}
-.sim button{font:inherit;font-size:13.5px;font-weight:600;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 16px;cursor:pointer;transition:border-color .2s,background-color .2s}
-.sim button:hover{border-color:var(--fg3);background:rgba(255,255,255,.07)}
-.simhint{text-align:center;font-size:13px;color:var(--fg3);margin-top:16px}
-.setwin{position:absolute;left:50%;top:10px;transform:translateX(-50%);display:none;background:#0b1224;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.55)}
-.setwin.on{display:block}
-.swbar{display:flex;align-items:center;gap:7px;height:30px;padding:0 12px;background:rgba(255,255,255,.06);border-bottom:1px solid var(--line);font-size:12px;color:var(--fg3)}
-.swbar i{width:10px;height:10px;border-radius:50%;background:#28c840;flex:none}
-.swbar .swx{background:#ff5f57;cursor:pointer}.swbar i:nth-child(2){background:#febc2e}
-.swbar span{margin-left:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.setwin iframe{display:block;width:820px;height:560px;border:0;background:#0b1224;transform-origin:top left}
-/* sections */
-section{padding:80px 0 8px}
-h1,h2,h3{font-weight:600}
-h2{font-size:clamp(28px,4vw,40px);letter-spacing:-.8px;text-align:center}
-.intro{color:var(--fg2);text-align:center;max-width:600px;margin:12px auto 0}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:16px;margin-top:48px}
-.grid.g4{grid-template-columns:repeat(auto-fit,minmax(230px,1fr))}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;transition:border-color .2s}
-.card:hover{border-color:rgba(255,255,255,.22)}
-.ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;margin-bottom:16px;background:rgba(255,255,255,.06)}
-.ic svg{width:20px;height:20px;stroke:var(--fg2);fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
-.card h3{font-size:18px;margin-bottom:6px}
-.card p{color:var(--fg2);font-size:14.5px}
-.feature{display:grid;grid-template-columns:1.05fr 1fr;gap:40px;align-items:center;margin-top:64px}
-.feature.rev .txt{order:2}
-.feature h3{font-size:26px;letter-spacing:-.4px;margin-bottom:10px}
-.feature p{color:var(--fg2)}
-.feature ul{margin-top:14px;list-style:none;color:var(--fg2);font-size:15px}
-.feature li{padding-left:22px;position:relative;margin:6px 0}
-.feature li:before{content:"";position:absolute;left:0;top:.7em;width:10px;height:6px;border-radius:3px;background:var(--fg3)}
-.demo{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:32px 24px;display:grid;place-items:center;min-height:200px}
-.static{background:#000;border-radius:26px;color:#fff;width:min(380px,100%);padding:16px;display:flex;gap:12px;align-items:center;box-shadow:0 0 0 .5px rgba(255,255,255,.1),0 20px 50px rgba(0,0,0,.5)}
-.static .cover{width:50px;height:50px}
-.static.col{flex-direction:column;align-items:stretch;gap:0}
-.toolbar{display:flex;gap:10px;justify-content:center;margin-top:4px}
-.tb{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
-.tb svg{width:20px;height:20px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.code{font-variant-numeric:tabular-nums;letter-spacing:6px;font-size:28px;font-weight:600}
-@media(max-width:800px){.feature{grid-template-columns:1fr}.feature.rev .txt{order:0}}
-/* étapes */
-.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:40px}
-.step{counter-increment:s;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
-.step:before{content:counter(s);display:grid;place-items:center;width:44px;height:24px;border-radius:12px;background:#000;box-shadow:0 0 0 1px var(--line);color:var(--fg);font-size:13px;font-weight:500;font-variant-numeric:tabular-nums;margin-bottom:16px}
-.step h3{font-size:17px;margin-bottom:4px}.step p{color:var(--fg2);font-size:14.5px}
-pre{background:#060b18;border:1px solid var(--line);border-radius:14px;padding:16px 18px;overflow:auto;font:13.5px/1.6 ui-monospace,Consolas,monospace;color:#d6e4ff;margin-top:22px}
-pre b{color:var(--sun2);font-weight:400}
-.note{max-width:720px;margin:28px auto 0;text-align:center;color:var(--fg3);font-size:14px}
-/* footer */
-footer{margin-top:96px;border-top:1px solid var(--line);padding:34px 0 50px;color:var(--fg3);font-size:13.5px}
-footer .wrap{display:flex;flex-wrap:wrap;gap:14px 30px;justify-content:space-between;align-items:center}
-footer a{color:var(--fg2)}footer a:hover{color:var(--fg)}
-:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
-.reveal{opacity:0;transform:translateY(12px);transition:opacity .6s var(--ease),transform .6s var(--ease)}
-.reveal.in{opacity:1;transform:none}
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.reveal{opacity:1;transform:none}}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+code,kbd{font-family:var(--mono);font-size:.92em}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:6px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:16px;top:-48px;z-index:100;background:var(--accent);color:var(--accent-ink);padding:8px 14px;border-radius:8px;font-weight:600}
+.skip:focus{top:12px}
+.wrap{width:min(var(--page),100% - 2*var(--gutter));margin-inline:auto}
+.icon{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+@media (min-width:2000px){:root{--page:1440px;--t-hero:104px;--t-h2:64px}}
+
+/* ===== Boutons ===== */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:600;font-size:15.5px;letter-spacing:-.01em;white-space:nowrap;
+  transition:background-color .2s,border-color .2s,color .2s,transform .2s var(--ease)}
+.btn:active{transform:scale(.98)}
+.btn-primary{background:var(--accent);color:var(--accent-ink)}
+.btn-primary:hover{background:var(--accent-hi)}
+.btn-ghost{border:1px solid var(--line);color:var(--fg)}
+.btn-ghost:hover{border-color:#3A4348;background:var(--surface)}
+.btn-sm{min-height:36px;padding:0 14px;border-radius:10px;font-size:14px;gap:8px}
+.btn .icon{width:18px;height:18px}
+
+/* ===== Navigation ===== */
+.nav{position:sticky;top:0;z-index:50;height:var(--nav-h);background:rgba(9,11,13,.78);-webkit-backdrop-filter:saturate(1.4) blur(16px);backdrop-filter:saturate(1.4) blur(16px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.scrolled{border-color:var(--line-soft)}
+.nav .wrap{height:100%;display:flex;align-items:center;gap:var(--s5)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.02em;margin-right:auto}
+.brand img{width:28px;height:28px;border-radius:8px}
+.nav-links{display:flex;align-items:center;gap:var(--s1)}
+.nav-links a{padding:8px 12px;border-radius:8px;font-size:14.5px;color:var(--fg-2);transition:color .2s}
+.nav-links a:hover{color:var(--fg)}
+.nav-tools{display:flex;align-items:center;gap:var(--s2)}
+.lang{height:36px;min-width:44px;padding:0 10px;border-radius:10px;font-size:13px;font-weight:600;color:var(--fg-2);border:1px solid var(--line);transition:color .2s,border-color .2s}
+.lang:hover{color:var(--fg);border-color:#3A4348}
+.gh{display:grid;place-items:center;width:40px;height:40px;border-radius:10px;color:var(--fg-2);transition:color .2s}
+.gh:hover{color:var(--fg)}
+.gh svg{width:20px;height:20px;fill:currentColor}
+.menu-btn{display:none;width:44px;height:44px;border-radius:10px;place-items:center;color:var(--fg)}
+.menu-btn span,.menu-btn span::before,.menu-btn span::after{display:block;width:18px;height:1.6px;background:currentColor;border-radius:2px;position:relative;transition:transform .3s var(--ease),background-color .2s}
+.menu-btn span::before,.menu-btn span::after{content:"";position:absolute;left:0}
+.menu-btn span::before{top:-6px}.menu-btn span::after{top:6px}
+.menu-btn[aria-expanded="true"] span{background:transparent}
+.menu-btn[aria-expanded="true"] span::before{transform:translateY(6px) rotate(45deg)}
+.menu-btn[aria-expanded="true"] span::after{transform:translateY(-6px) rotate(-45deg)}
+.mobile-menu{display:none}
+@media (max-width:860px){
+  .nav-links,.nav-tools .gh,.nav-tools .lang{display:none}
+  .menu-btn{display:grid}
+  .mobile-menu{position:fixed;inset:var(--nav-h) 0 auto 0;z-index:49;background:var(--bg);border-bottom:1px solid var(--line);padding:var(--s3) var(--gutter) var(--s5);display:grid;gap:2px;
+    transform:translateY(-8px);opacity:0;visibility:hidden;transition:opacity .25s,transform .3s var(--ease),visibility .25s}
+  .mobile-menu.open{opacity:1;visibility:visible;transform:none}
+  .mobile-menu a,.mobile-menu button{display:flex;align-items:center;justify-content:space-between;min-height:52px;padding:0 4px;font-size:17px;border-bottom:1px solid var(--line-soft);text-align:left;width:100%}
+  .mobile-menu button{color:var(--fg-2)}
+}
+
+/* ===== Hero ===== */
+.hero{padding:clamp(48px,6vw,80px) 0 0;text-align:center}
+.release{display:inline-flex;align-items:center;gap:8px;font-size:var(--t-small);color:var(--fg-2);margin-bottom:var(--s5);padding:6px 6px 6px 12px;border-radius:999px;border:1px solid var(--line);transition:border-color .2s,color .2s}
+.release:hover{border-color:#3A4348;color:var(--fg)}
+.release .dot{width:6px;height:6px;border-radius:50%;background:var(--sun)}
+.release .go{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--surface-2)}
+.release .go svg{width:12px;height:12px}
+h1{font-size:var(--t-hero);font-weight:600;line-height:.98;letter-spacing:-.047em;text-wrap:balance}
+h1 .soft{color:var(--fg-3)}
+.lead{font-size:var(--t-lead);line-height:1.55;color:var(--fg-2);max-width:46ch;margin:var(--s5) auto 0;text-wrap:pretty}
+.cta-row{display:flex;flex-wrap:wrap;justify-content:center;gap:var(--s3);margin-top:var(--s6)}
+.facts li{white-space:nowrap}
+@media (max-width:480px){.cta-row .btn{width:100%}}
+.facts{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin-top:var(--s4);font-size:var(--t-small);color:var(--fg-3);list-style:none}
+.facts li{display:flex;align-items:center;gap:6px}
+.facts svg{width:14px;height:14px;stroke:var(--accent)}
+
+/* ===== Démo ===== */
+.demo{margin-top:clamp(40px,4.5vw,64px)}
+/* l'écran et la barre de boutons forment un seul bloc */
+.screen{min-height:340px}
+.demo-shell{--panel:#1A1C20;--panel-btn:#26292E;--panel-line:#34383F;--peach:#F4A66B;--demo-ui:268px;border-radius:var(--r-lg);overflow:hidden;background:var(--panel);
+  box-shadow:0 0 0 1px var(--panel-line),0 40px 120px -40px rgba(0,0,0,.9),0 24px 48px -24px rgba(0,0,0,.6)}
+/* hauteur = fenêtre − menu du site − boutons et description (--demo-ui) : c'est le paysage qui est rogné, pas l'île */
+.screen{position:relative;overflow:hidden;isolation:isolate;height:clamp(230px,calc(100vh - var(--nav-h) - var(--demo-ui)),600px);height:clamp(230px,calc(100svh - var(--nav-h) - var(--demo-ui)),600px)}
+.wallpaper{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+.isl{position:absolute;top:0;left:50%;width:640px;height:470px;border:0;background:transparent;transform-origin:top center;transform:translateX(-50%);pointer-events:none;color-scheme:dark;z-index:2}
+.taskbar{position:absolute;inset:auto 0 0 0;height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:0 12px;
+  background:rgba(24,26,30,.84);-webkit-backdrop-filter:blur(24px) saturate(1.3);backdrop-filter:blur(24px) saturate(1.3);border-top:1px solid rgba(255,255,255,.07)}
+.tb-app{position:relative;width:40px;height:40px;border-radius:6px;display:grid;place-items:center}
+.tb-app svg,.tb-app img{width:24px;height:24px}
+.tb-app.on::after{content:"";position:absolute;bottom:2px;left:50%;width:16px;height:3px;margin-left:-8px;border-radius:2px;background:var(--accent)}
+.tb-search{display:flex;align-items:center;gap:8px;height:32px;width:200px;margin:0 6px;padding:0 12px;border-radius:999px;background:rgba(255,255,255,.07);color:rgba(255,255,255,.62);font:12.5px var(--win)}
+.tb-search svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.8}
+.tb-tray{position:absolute;right:12px;top:0;bottom:0;display:flex;align-items:center;gap:12px;color:#e8eaed;font:12px/1.3 var(--win)}
+.tb-tray .tray-ic{display:flex;gap:10px}
+.tb-tray svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:1.6}
+.tb-clock{text-align:right;font-variant-numeric:tabular-nums}
+.toast{position:absolute;z-index:3;left:50%;bottom:72px;transform:translate(-50%,10px);max-width:calc(100% - 32px);padding:9px 16px;border-radius:999px;background:rgba(0,0,0,.86);color:#fff;font:13px var(--win);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:0;pointer-events:none;transition:opacity .25s,transform .35s var(--ease)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.demo-loading{position:absolute;top:18px;left:50%;transform:translateX(-50%);width:214px;height:34px;border-radius:17px;background:var(--island)}
+.isl{visibility:hidden}
+.screen.ready .isl{visibility:visible}
+.screen.ready .demo-loading{display:none}
+
+
+.demo-nav{padding:14px 14px 18px;border-top:1px solid var(--panel-line)}
+.tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.tab{display:flex;align-items:center;justify-content:center;gap:9px;min-height:52px;padding:6px 12px;border-radius:12px;border:1px solid var(--panel-line);background:var(--panel-btn);
+  color:#ECEEF1;font-size:15px;font-weight:550;line-height:1.2;text-align:center;transition:background-color .2s,border-color .2s,color .2s,box-shadow .2s}
+.tab .icon{width:20px;height:20px;color:#B9BEC6;transition:color .2s}
+.tab:hover{background:#2E3238;border-color:#454A52;color:#fff}
+.tab:hover .icon{color:#ECEEF1}
+.tab[aria-selected="true"]{background:#30343A;color:#fff}
+.tab[aria-selected="true"] .icon{color:var(--peach)}
+/* petit trait pêche sous le libellé, superposé : il ne change ni la taille ni la position du bouton */
+.tab span{position:relative}
+.tab[aria-selected="true"] span::after{content:"";position:absolute;left:50%;bottom:-6px;width:22px;height:2px;margin-left:-11px;border-radius:2px;background:var(--peach)}
+.tab:focus-visible{outline:2px solid #fff;outline-offset:2px}
+/* toutes les descriptions occupent la même case : la hauteur est celle de la plus longue, la barre ne bouge pas */
+.captions{display:grid;margin-top:16px;text-align:center}
+.cap{grid-area:1/1;visibility:hidden;opacity:0;transition:opacity .25s}
+.cap.on{visibility:visible;opacity:1}
+.cap h3{font-size:18px;font-weight:600;letter-spacing:-.015em;color:#fff}
+.cap p{max-width:66ch;margin:4px auto 0;color:#BFC4CB;font-size:15.5px;line-height:1.5;text-wrap:balance}
+.demo-hint{margin-top:8px;text-align:center;color:#8D939C;font-size:13px}
+@media (max-width:900px){
+  .tb-search,.tb-app.opt{display:none}
+  .demo-shell{--demo-ui:340px}
+  .tabs{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .tb-tray .tray-ic{display:none}
+  .demo-shell{--demo-ui:430px}
+  .screen{min-height:230px;max-height:380px}
+  .demo-nav{padding:10px 10px 16px}
+  .tab{flex-direction:column;gap:5px;min-height:64px;padding:8px 4px;font-size:13.5px}
+}
+@media (max-width:360px){.tab{font-size:12.5px;padding:8px 2px}}
+
+/* ===== Sections ===== */
+.section{padding:clamp(96px,12vw,160px) 0 0}
+.head{max-width:720px}
+.head.center{margin-inline:auto;text-align:center}
+.eyebrow{display:block;font-size:var(--t-small);font-weight:500;color:var(--accent);margin-bottom:var(--s3);letter-spacing:-.005em}
+h2{font-size:var(--t-h2);font-weight:600;line-height:1.04;letter-spacing:-.04em;text-wrap:balance}
+.head p{margin-top:var(--s4);font-size:var(--t-lead);color:var(--fg-2);text-wrap:pretty}
+h3{font-size:var(--t-h3);font-weight:600;line-height:1.2;letter-spacing:-.025em}
+
+/* ===== Bento ===== */
+.bento{display:grid;grid-template-columns:repeat(12,1fr);gap:var(--s4);margin-top:var(--s8)}
+.card{position:relative;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line-soft);border-radius:var(--r-lg);padding:var(--s6);overflow:hidden;transition:border-color .3s}
+.card:hover{border-color:var(--line)}
+.card p{margin-top:var(--s2);color:var(--fg-2);font-size:15.5px;max-width:44ch;text-wrap:pretty}
+.card .vis{flex:1;display:flex;align-items:center;justify-content:center;margin-top:var(--s6);min-height:160px}
+.c-7{grid-column:span 7}.c-5{grid-column:span 5}.c-4{grid-column:span 4}
+.card.big .vis{min-height:240px}
+.card.tint{background:linear-gradient(180deg,#14191C,var(--surface) 60%)}
+.more{display:flex;flex-wrap:wrap;gap:8px 28px;margin-top:var(--s6);color:var(--fg-2);font-size:15px;list-style:none}
+.more li{display:flex;align-items:center;gap:8px}
+.more li::before{content:"";width:5px;height:5px;border-radius:50%;background:var(--accent);flex:none}
+@media (max-width:960px){.c-7,.c-5{grid-column:span 12}.c-4{grid-column:span 6}.c-4:last-child{grid-column:span 12}}
+@media (max-width:640px){.c-4{grid-column:span 12}.card{padding:var(--s5)}}
+
+/* ===== Répliques de l'île (dans les cartes) ===== */
+.isle{background:var(--island);color:#fff;font-family:var(--win);border-radius:28px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 24px 60px -20px rgba(0,0,0,.8);width:100%;max-width:400px}
+.isle .t1{font-size:15px;font-weight:600;line-height:1.3}
+.isle .t2{font-size:12.5px;color:rgba(255,255,255,.58);line-height:1.35}
+.isle-row{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.art{width:56px;height:56px;border-radius:12px;flex:none;background:linear-gradient(135deg,#f79c59,#c2456b 60%,#3b2a7a)}
+.progress{height:4px;border-radius:2px;background:rgba(255,255,255,.18);margin-top:10px;overflow:hidden}
+.progress i{display:block;height:100%;width:24%;background:#fff;border-radius:2px}
+.times{display:flex;justify-content:space-between;font-size:11px;color:rgba(255,255,255,.5);margin-top:5px;font-variant-numeric:tabular-nums}
+.ctrls{display:flex;justify-content:center;align-items:center;gap:28px;padding:2px 0 16px}
+.ctrls svg{width:22px;height:22px;fill:#fff}
+.ctrls .pp svg{width:30px;height:30px}
+.lyric{padding:0 16px 14px;font-size:13px;color:rgba(255,255,255,.45)}
+.lyric b{color:#fff;font-weight:600}
+.app-ic{width:40px;height:40px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:700;font-size:18px}
+.pills{display:flex;gap:8px;margin-top:12px}
+.pill{display:inline-flex;align-items:center;min-height:30px;padding:0 16px;border-radius:999px;font-size:13px;font-weight:600}
+.pill.ok{background:#0A84FF;color:#fff}.pill.no{background:rgba(255,255,255,.14)}
+.cmd{font-family:Consolas,var(--mono);font-size:12.5px;color:rgba(255,255,255,.72);margin-top:4px;word-break:break-all}
+.states{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:var(--s4)}
+.state{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:16px;background:#000;font:12.5px var(--win);color:rgba(255,255,255,.85);box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.state i{width:8px;height:8px;border-radius:50%}
+.code-big{font-family:var(--win);font-size:30px;font-weight:600;letter-spacing:.14em;font-variant-numeric:tabular-nums;line-height:1.1;margin-top:2px}
+.clips{list-style:none;padding:6px}
+.clips li{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;font-size:13px;color:rgba(255,255,255,.86)}
+.clips li:first-child{background:rgba(255,255,255,.07)}
+.clips span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.clips time{font-size:11px;color:rgba(255,255,255,.45)}
+.clips svg{width:14px;height:14px;stroke:rgba(255,255,255,.5);fill:none;stroke-width:1.8}
+.launch{display:flex;gap:10px;justify-content:center;padding:16px}
+.launch span{width:46px;height:46px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.1)}
+.launch svg{width:22px;height:22px;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tools{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s3);width:100%}
+.tool{display:flex;gap:12px;align-items:flex-start;padding:var(--s4);border-radius:var(--r);background:var(--bg-2);border:1px solid var(--line-soft)}
+.tool .icon{color:var(--accent);margin-top:2px}
+.tool b{display:block;font-size:15px;font-weight:600;letter-spacing:-.01em}
+.tool span{display:block;font-size:13.5px;color:var(--fg-2);margin-top:2px;line-height:1.45}
+@media (max-width:640px){.tools{grid-template-columns:1fr}}
+
+/* ===== Personnalisation ===== */
+.custom{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(32px,6vw,96px);align-items:center;margin-top:var(--s8)}
+.controls{display:grid;gap:var(--s5)}
+fieldset{border:0}
+legend{font-size:var(--t-small);font-weight:500;color:var(--fg-2);margin-bottom:var(--s3)}
+.swatches{display:flex;flex-wrap:wrap;gap:10px}
+.sw{position:relative}
+.sw input{position:absolute;opacity:0;width:100%;height:100%;cursor:pointer;margin:0}
+.sw span{display:block;width:36px;height:36px;border-radius:50%;background:var(--c);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:box-shadow .2s,transform .2s var(--ease)}
+.sw input:checked+span{box-shadow:inset 0 0 0 1px rgba(255,255,255,.14),0 0 0 3px var(--bg),0 0 0 5px var(--fg-2)}
+.sw input:focus-visible+span{outline:2px solid var(--accent);outline-offset:6px}
+.sw:hover span{transform:scale(1.06)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{position:relative}
+.chip input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}
+.chip span{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-size:14px;color:var(--fg-2);transition:all .2s}
+.chip input:checked+span{color:var(--fg);border-color:var(--fg-3);background:var(--surface-2)}
+.chip input:focus-visible+span{outline:2px solid var(--accent);outline-offset:2px}
+.preview{position:relative;border-radius:var(--r-lg);overflow:hidden;aspect-ratio:16/10;box-shadow:0 0 0 1px rgba(255,255,255,.07)}
+.preview .wallpaper{z-index:0}
+.p-island{position:absolute;top:7%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;height:56px;padding:0 10px;width:min(78%,360px);border-radius:28px;
+  background:var(--isl,#000);color:#fff;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 18px 40px -16px rgba(0,0,0,.7);transition:background-color .45s var(--ease)}
+.p-island .art{width:36px;height:36px;border-radius:50%}
+.p-clock{flex:1;text-align:center;font-family:var(--clk-font,var(--win));color:var(--clk,#fff);font-size:22px;font-weight:600;font-variant-numeric:tabular-nums;transition:color .3s}
+.wave{display:flex;gap:3px;align-items:center;height:20px;padding-right:8px}
+.wave i{width:3px;border-radius:2px;background:#f79c59}
+.wave i:nth-child(1){height:8px}.wave i:nth-child(2){height:16px}.wave i:nth-child(3){height:11px}.wave i:nth-child(4){height:18px}
+.opts{list-style:none;display:grid;gap:10px;margin-top:var(--s5);font-size:15px;color:var(--fg-2)}
+.opts li{display:flex;gap:10px}
+.opts svg{width:18px;height:18px;stroke:var(--accent);margin-top:3px}
+@media (max-width:860px){.custom{grid-template-columns:1fr}.preview{order:-1}}
+
+/* ===== Confidentialité ===== */
+.privacy{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--s4);margin-top:var(--s8)}
+.pv{padding:var(--s6);border-radius:var(--r-lg);border:1px solid var(--line-soft);background:var(--surface)}
+.pv .icon{width:24px;height:24px;color:var(--accent);margin-bottom:var(--s5)}
+.pv h3{font-size:19px}
+.pv p,.pv li{color:var(--fg-2);font-size:15px;margin-top:var(--s2)}
+.pv ul{list-style:none;margin-top:var(--s2)}
+.pv li{position:relative;padding-left:14px;margin-top:6px}
+.pv li::before{content:"";position:absolute;left:0;top:.7em;width:4px;height:4px;border-radius:50%;background:var(--fg-3)}
+.pv code{color:var(--fg);font-size:.86em;word-break:break-all}
+.pv.zero{background:linear-gradient(180deg,#0F1A1A,var(--surface))}
+.pv .big{font-size:40px;font-weight:600;letter-spacing:-.04em;color:var(--fg);line-height:1;margin-top:var(--s3)}
+.link{display:inline-flex;align-items:center;gap:6px;color:var(--accent);font-weight:500}
+.link:hover{color:var(--accent-hi)}
+.link svg{width:16px;height:16px;transition:transform .2s var(--ease)}
+.link:hover svg{transform:translateX(3px)}
+.under{margin-top:var(--s6);display:flex;flex-wrap:wrap;gap:var(--s3) var(--s6);align-items:center;color:var(--fg-3);font-size:var(--t-small)}
+@media (max-width:960px){.privacy{grid-template-columns:1fr}}
+
+/* ===== Installation ===== */
+.install{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:var(--s4);margin-top:var(--s8);align-items:start}
+.steps{list-style:none;counter-reset:s;display:grid;gap:var(--s4)}
+.step{display:grid;grid-template-columns:40px 1fr;gap:var(--s4);padding:var(--s5) var(--s6) var(--s5) var(--s5);border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line-soft)}
+.step::before{counter-increment:s;content:counter(s);display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);font-weight:600;font-size:15px;color:var(--fg)}
+.step h3{font-size:18px;margin-top:5px}
+.step p{color:var(--fg-2);font-size:15px;margin-top:6px}
+.step b{color:var(--fg);font-weight:500}
+.side{display:grid;gap:var(--s4)}
+.box{padding:var(--s5) var(--s6);border-radius:var(--r-lg);border:1px solid var(--line-soft);background:var(--bg-2)}
+.specs{display:grid;grid-template-columns:auto 1fr;gap:12px 24px;font-size:15px}
+.specs dt{color:var(--fg-3)}
+.specs dd{color:var(--fg);text-align:right}
+.box h3{font-size:17px;margin-bottom:var(--s2)}
+.box p{color:var(--fg-2);font-size:14.5px}
+.term{position:relative;margin-top:var(--s4);padding:14px 52px 14px 16px;border-radius:12px;background:#000;border:1px solid var(--line-soft);font:13px/1.5 var(--mono);color:#E6EDF0;overflow-x:auto;white-space:nowrap}
+.term .p{color:var(--accent);user-select:none}
+.copy{position:absolute;right:6px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:36px;height:36px;border-radius:8px;color:var(--fg-2);transition:color .2s,background-color .2s}
+.copy{background:#000}
+.copy:hover{color:var(--fg);background:var(--surface-2)}
+.copy svg{width:16px;height:16px}
+.copy.done{color:var(--accent)}
+.steps,.side,.box{min-width:0}
+@media (max-width:960px){.install{grid-template-columns:minmax(0,1fr)}}
+
+/* ===== FAQ ===== */
+.faq{max-width:820px;margin:var(--s8) auto 0;border-top:1px solid var(--line-soft)}
+.faq details{border-bottom:1px solid var(--line-soft)}
+.faq summary{display:flex;align-items:center;justify-content:space-between;gap:var(--s4);min-height:64px;padding:var(--s4) 0;font-size:17px;font-weight:500;cursor:pointer;list-style:none;letter-spacing:-.01em}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary:hover{color:#fff}
+.faq summary .pm{position:relative;width:14px;height:14px;flex:none;color:var(--fg-3)}
+.faq summary .pm::before,.faq summary .pm::after{content:"";position:absolute;inset:50% 0 auto 0;height:1.6px;margin-top:-.8px;background:currentColor;border-radius:2px;transition:transform .3s var(--ease)}
+.faq summary .pm::after{transform:rotate(90deg)}
+.faq details[open] .pm::after{transform:rotate(0)}
+.faq .ans{padding:0 var(--s8) var(--s5) 0;color:var(--fg-2);font-size:15.5px;max-width:68ch}
+.faq .ans p+p{margin-top:var(--s2)}
+.faq .ans a{color:var(--accent);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.faq code{color:var(--fg);background:var(--surface-2);padding:2px 6px;border-radius:6px;font-size:.86em}
+@media (max-width:640px){.faq .ans{padding-right:0}}
+
+/* ===== Appel final ===== */
+.final{position:relative;margin-top:clamp(96px,12vw,160px);padding:clamp(72px,10vw,128px) var(--gutter);border-radius:var(--r-xl);overflow:hidden;text-align:center;isolation:isolate;box-shadow:0 0 0 1px rgba(255,255,255,.06)}
+.final .wallpaper{z-index:-2}
+.final::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(9,11,13,.2),rgba(9,11,13,.62) 45%,rgba(9,11,13,.9))}
+.final .p-island{position:relative;top:auto;left:auto;transform:none;margin:0 auto var(--s7);width:min(100%,300px)}
+.final h2{max-width:16ch;margin-inline:auto}
+.final p{margin:var(--s4) auto 0;max-width:46ch;color:rgba(244,247,248,.78);font-size:var(--t-lead)}
+.final .facts{color:rgba(244,247,248,.62)}
+
+/* ===== Pied de page ===== */
+footer{margin-top:var(--s9);border-top:1px solid var(--line-soft);padding:var(--s8) 0 var(--s7);font-size:14.5px;color:var(--fg-2)}
+.foot{display:grid;grid-template-columns:1.6fr repeat(2,1fr);gap:var(--s7)}
+.foot .brand{margin-bottom:var(--s3)}
+.foot p{max-width:36ch;color:var(--fg-3)}
+.foot .foot-h{letter-spacing:0;line-height:1.4;font-size:13px;font-weight:600;color:var(--fg);margin-bottom:var(--s3)}
+.foot ul{list-style:none;display:grid;gap:10px}
+.foot a{transition:color .2s}
+.foot a:hover{color:var(--fg)}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5);margin-top:var(--s8);padding-top:var(--s5);border-top:1px solid var(--line-soft);font-size:13px;color:var(--fg-3)}
+.legal a{color:var(--fg-2);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+@media (max-width:760px){.foot{grid-template-columns:1fr 1fr}.foot>div:first-child{grid-column:1/-1}}
+
+/* ===== Apparition (uniquement avec JS, désactivée si mouvement réduit) ===== */
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .7s var(--ease),transform .8s var(--ease)}
+.js .reveal.in,.rv-all .reveal{opacity:1;transform:none}
+.bento .reveal:nth-child(2),.privacy .reveal:nth-child(2){transition-delay:.06s}
+.bento .reveal:nth-child(3),.privacy .reveal:nth-child(3){transition-delay:.12s}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important;transition-delay:0s!important}
+  .js .reveal{opacity:1;transform:none}
+}
 </style>
 </head>
 <body>
-<div class="bg"></div>
+<a class="skip" href="#main" data-fr="Aller au contenu" data-en="Skip to content">Aller au contenu</a>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top"><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAACACAYAAADDPmHLAAAWfmNhQlgAABZ+anVtYgAAAB5qdW1kYzJwYQARABCAAACqADibcQNjMnBhAAAAFlhqdW1iAAAAR2p1bWRjMm1hABEAEIAAAKoAOJtxA3VybjpjMnBhOmY3MjY5MTk3LWM1MDQtNDI3MC04Zjc2LTNjNzA1ZTg4ZmRmNAAAAAOTanVtYgAAAClqdW1kYzJhcwARABCAAACqADibcQNjMnBhLmFzc2VydGlvbnMAAAAAuGp1bWIAAABEanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5pbmdyZWRpZW50LnYzAAAAABhjMnNoRNqYjI71pTETSMVbmRRUrgAAAGxjYm9yo2lkYzpmb3JtYXRpaW1hZ2UvcG5namluc3RhbmNlSUR4LHhtcDppaWQ6N2YyNzY3Y2UtYmRhNy00NDZhLWJkNDgtNTFhNWJlOTQwMWNkbHJlbGF0aW9uc2hpcGhwYXJlbnRPZgAAAeJqdW1iAAAAQWp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuYWN0aW9ucy52MgAAAAAYYzJzaE3uY37xyD1a7vNvLrHrxlYAAAGZY2JvcqJnYWN0aW9uc4KiZmFjdGlvbmtjMnBhLm9wZW5lZGpwYXJhbWV0ZXJzoWtpbmdyZWRpZW50c4GiY3VybHgtc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5pbmdyZWRpZW50LnYzZGhhc2hYIA0fFbAdSSwV5BQOKZjiUrOXH+cMYit9+YhAnkNhWTOJpGZhY3Rpb254HWNvbS5hbnRocm9waWMuY2xhdWRlLnByb3ZpZGVkanBhcmFtZXRlcnOheB9jb20uYW50aHJvcGljLm9yaWdpbi1jb25maWRlbmNlZ3Vua25vd25rZGVzY3JpcHRpb254ZkNsYXVkZSBwcm92aWRlZCB0aGlzIGZpbGUgYXQgdGhlIHJlcXVlc3Qgb2YgYSB1c2VyIGFuZCBtYXkgaGF2ZSBjcmVhdGVkIG9yIG1vZGlmaWVkIHRoZSBmaWxlIGNvbnRlbnRzLm1zb2Z0d2FyZUFnZW50oWRuYW1lZkNsYXVkZXJhbGxBY3Rpb25zSW5jbHVkZWT1AAAAyGp1bWIAAABAanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5oYXNoLmRhdGEAAAAAGGMyc2gU+dIqBn1VY8YiU+Ivy1neAAAAgGNib3KlY2FsZ2ZzaGEyNTZjcGFkTQAAAAAAAAAAAAAAAABkaGFzaFggf7sa/mPjiA2rW3970lJObwbl6P5I8+Jmaq4Bi1hVwwlkbmFtZW5qdW1iZiBtYW5pZmVzdGpleGNsdXNpb25zgaJlc3RhcnQYIWZsZW5ndGgZFooAAAI+anVtYgAAACdqdW1kYzJjbAARABCAAACqADibcQNjMnBhLmNsYWltLnYyAAAAAg9jYm9ypWNhbGdmc2hhMjU2aXNpZ25hdHVyZXhNc2VsZiNqdW1iZj0vYzJwYS91cm46YzJwYTpmNzI2OTE5Ny1jNTA0LTQyNzAtOGY3Ni0zYzcwNWU4OGZkZjQvYzJwYS5zaWduYXR1cmVqaW5zdGFuY2VJRHgseG1wOmlpZDoyZmNhMjMyYy00NDY0LTRhMDYtYTY1OS00YmY3MGI2YTY1NjlyY3JlYXRlZF9hc3NlcnRpb25zg6JjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggDR8VsB1JLBXkFA4pmOJSs5cf5wxiK335iECeQ2FZM4miY3VybHgqc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5hY3Rpb25zLnYyZGhhc2hYIOwxqIeJgF9V+QIcjALdft15U+sLNWEC1onT1Zy5ja8QomN1cmx4KXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaGFzaC5kYXRhZGhhc2hYID4+ZMVtnZUTtLku8koulx6NTnaq2eyyYx/HhRL+jedadGNsYWltX2dlbmVyYXRvcl9pbmZvo2RuYW1lb0FudGhyb3BpYyBGaWxlc2d2ZXJzaW9uZTEuMC4wa3NwZWNWZXJzaW9uZTIuNC4wAAAQOGp1bWIAAAAoanVtZGMyY3MAEQAQgAAAqgA4m3EDYzJwYS5zaWduYXR1cmUAAAAQCGNib3LShFkCEqIBJhghWQIKMIICBjCCAY2gAwIBAgIUQOWgCu7COdC+uIP6BkIFPWdVEwAwCgYIKoZIzj0EAwMwSTEXMBUGA1UEChMOQW50aHJvcGljLCBQQkMxLjAsBgNVBAMTJUFudGhyb3BpYyBDb250ZW50IENyZWRlbnRpYWxzIFJvb3QgQ0EwHhcNMjYwODA3MTg0MzU2WhcNMjgwODA2MTk0MzU2WjBEMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEpMCcGA1UEAxMgQW50aHJvcGljIENsYXVkZSBDb250ZW50IFNpZ25pbmcwWTATBgcqhkjOPQIBBggqhkjOPQMBBwNCAASYegpry1AYBRTVNL1CpTlbROnY3dey+UrsF9C3phYrATN3ZHf93Mo8RQN0KOUuOn19P4oWNFWe5n2/She9N7eTo1gwVjAOBgNVHQ8BAf8EBAMCB4AwFQYDVR0lBA4wDAYKKwYBBAGD6F4CATAMBgNVHRMBAf8EAjAAMB8GA1UdIwQYMBaAFM5R4gSBTmRbI/jjxM+aPpzB11zCMAoGCCqGSM49BAMDA2cAMGQCMDFzHRSeAXrSy1WOzkbhPZ6Km2wGTmZ/2gK18k8BQGXyqz88Rdrz6CTX9flAnYNVxgIwcF9c3fVhqmJKpi+UhasNUMko69cyX6STPfta3Q8EjyzDjzoyrol46FP6VFHhvUcJoWNwYWRZDZ4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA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" alt="">Lagon</a>
-  <div class="links">
-    <a class="hide-s" href="#demo" data-fr="Démo" data-en="Demo">Démo</a>
-    <a class="hide-s" href="#fonctions" data-fr="Fonctions" data-en="Features">Fonctions</a>
-    <a class="hide-s" href="#confidentialite" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a>
-    <a class="hide-s" href="#installer" data-fr="Installer" data-en="Install">Installer</a>
-    <a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener">GitHub</a>
-    <div class="accents hide-s" id="accents" role="group"></div>
-    <button class="lang" id="lang" aria-label="Langue / Language">EN</button>
+<!-- Paysage du logo (coucher de soleil, île, lagon), réutilisé comme fond d'écran -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1B2B4A"/><stop offset=".38" stop-color="#2F3D60"/><stop offset=".53" stop-color="#6E5B74"/><stop offset=".6" stop-color="#C98466"/><stop offset=".62" stop-color="#E9A06E"/>
+    </linearGradient>
+    <radialGradient id="g-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFD9AE"/><stop offset=".55" stop-color="#F79C59"/><stop offset="1" stop-color="#F79C59" stop-opacity="0"/></radialGradient>
+    <linearGradient id="g-sea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2E5867"/><stop offset=".35" stop-color="#143343"/><stop offset="1" stop-color="#07131B"/></linearGradient>
+    <clipPath id="c-above"><rect x="0" y="0" width="1600" height="558"/></clipPath>
+    <symbol id="landscape" viewBox="0 0 1600 900">
+      <rect width="1600" height="560" fill="url(#g-sky)"/>
+      <circle cx="1010" cy="560" r="170" fill="url(#g-sun)" clip-path="url(#c-above)" opacity=".9"/>
+      <rect y="558" width="1600" height="342" fill="url(#g-sea)"/>
+      <path d="M560 560c40-6 70-30 110-58 30-20 52-26 74-24 26 2 40 18 62 30 34 18 58 20 96 32 40 12 80 14 118 20z" fill="#0A0E14"/>
+      <path d="M1180 560c18-4 30-14 48-20 16-5 30 0 44 8 14 7 30 10 52 12z" fill="#0A0E14"/>
+      <g fill="#F79C59" opacity=".55"><rect x="960" y="574" width="100" height="3" rx="1.5"/><rect x="972" y="592" width="76" height="3" rx="1.5"/><rect x="984" y="612" width="52" height="3" rx="1.5"/><rect x="994" y="636" width="32" height="3" rx="1.5"/></g>
+      <g fill="#4FD1C5" opacity=".28"><rect x="180" y="640" width="420" height="3" rx="1.5"/><rect x="1120" y="690" width="360" height="3" rx="1.5"/><rect x="420" y="740" width="520" height="3" rx="1.5"/><rect x="80" y="820" width="300" height="3" rx="1.5"/><rect x="1000" y="840" width="440" height="3" rx="1.5"/></g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="Lagon"><img src="logo-64.png" width="28" height="28" alt="">Lagon</a>
+    <nav class="nav-links" aria-label="Principale" data-fr-aria="Principale" data-en-aria="Main">
+      <a href="#demo" data-fr="Démo" data-en="Demo">Démo</a>
+      <a href="#fonctionnalites" data-fr="Fonctionnalités" data-en="Features">Fonctionnalités</a>
+      <a href="#confidentialite" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a>
+      <a href="#faq">FAQ</a>
+    </nav>
+    <div class="nav-tools">
+      <a class="gh" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener" aria-label="GitHub"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1.1-.8.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1.1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2-.1-.3-.5-1.5.1-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg></a>
+      <button class="lang" type="button" data-lang-toggle aria-label="English version">EN</button>
+      <a class="btn btn-primary btn-sm" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe" data-dl>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-fr="Télécharger" data-en="Download">Télécharger</span></a>
+      <button class="menu-btn" type="button" id="menuBtn" aria-expanded="false" aria-controls="mobileMenu" aria-label="Menu"><span></span></button>
+    </div>
   </div>
-</div></nav>
+</header>
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#demo" data-fr="Démo" data-en="Demo">Démo</a>
+  <a href="#fonctionnalites" data-fr="Fonctionnalités" data-en="Features">Fonctionnalités</a>
+  <a href="#confidentialite" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a>
+  <a href="#installer" data-fr="Installation" data-en="Installation">Installation</a>
+  <a href="#faq">FAQ</a>
+  <a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener">GitHub</a>
+  <button type="button" data-lang-toggle><span data-fr="English version" data-en="Version française">English version</span><span aria-hidden="true" data-fr="EN" data-en="FR">EN</span></button>
+</div>
 
-<header class="hero" id="top"><div class="wrap">
-  <div class="copy">
-  <h1><span data-fr="Une île vivante" data-en="A living island">Une île vivante</span><br><span class="grad" data-fr="sur ton écran Windows" data-en="on your Windows screen">sur ton écran Windows</span></h1>
-  <p class="lead" data-fr="Lagon affiche en haut de l'écran ce qui compte : ta musique, l'état de Claude Code, tes codes de vérification et tes notifications." data-en="Lagon shows what matters at the top of your screen: your music, Claude Code's status, your verification codes and notifications.">Lagon affiche en haut de l'écran ce qui compte : ta musique, l'état de Claude Code, tes codes de vérification et tes notifications.</p>
-  <div class="cta">
-    <a class="btn main" href="#installer" data-fr="Installer Lagon" data-en="Install Lagon">Installer Lagon</a>
-    <a class="btn sec" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener" data-fr="Voir le code" data-en="View the code">Voir le code</a>
-  </div>
-  <p class="sub" data-fr="Windows 10 / 11 · Open source (MIT) · Fait avec Rust + Tauri" data-en="Windows 10 / 11 · Open source (MIT) · Built with Rust + Tauri">Windows 10 / 11 · Open source (MIT) · Fait avec Rust + Tauri</p>
-  </div>
-  <div class="stage" role="group" aria-label="Démo de l'île / Island demo">
-    <div class="island compact" id="island">
-      <div class="mini"><span class="dot" style="background:var(--sun)"></span><span class="dot pulse" style="background:var(--lagoon)"></span></div>
+<main id="main">
+<!-- ===================== HERO + DÉMO ===================== -->
+<section class="hero" id="top">
+  <div class="wrap">
+    <a class="release" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest" target="_blank" rel="noopener">
+      <span class="dot" aria-hidden="true"></span><span><span data-fr="Version" data-en="Version">Version</span> <span data-ver>0.2.1</span> · <span data-fr="les nouveautés" data-en="what's new">les nouveautés</span></span>
+      <span class="go" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></span>
+    </a>
+    <h1><span data-fr="La Dynamic Island," data-en="The Dynamic Island,">La Dynamic Island,</span><br><span class="soft" data-fr="enfin sur Windows." data-en="now on Windows.">enfin sur Windows.</span></h1>
+    <p class="lead" data-fr="Ta musique, tes notifications, tes codes de vérification et Claude Code, réunis en haut de l'écran. L'île s'ouvre quand il se passe quelque chose, puis se fait oublier." data-en="Your music, notifications, verification codes and Claude Code, gathered at the top of your screen. The island opens when something happens, then gets out of the way.">Ta musique, tes notifications, tes codes de vérification et Claude Code, réunis en haut de l'écran. L'île s'ouvre quand il se passe quelque chose, puis se fait oublier.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe" data-dl>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-fr="Télécharger pour Windows" data-en="Download for Windows">Télécharger pour Windows</span></a>
+      <a class="btn btn-ghost" href="#demo" data-fr="Essayer la démo" data-en="Try the demo">Essayer la démo</a>
+    </div>
+    <ul class="facts">
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Gratuit" data-en="Free">Gratuit</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Open source, licence MIT" data-en="Open source, MIT license">Open source, licence MIT</span></li>
+      <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Windows 10 et 11" data-en="Windows 10 and 11">Windows 10 et 11</span></li>
+    </ul>
 
-      <div class="scene" data-s="music">
-        <div class="cover"></div>
-        <div class="meta"><div class="t1">Joie de filles</div><div class="t2">Spotify</div>
-          <div class="bar"><i></i></div><div class="times"><span>0:42</span><span>2:16</span></div></div>
+    <div class="demo reveal" id="demo">
+      <h2 class="sr-only" data-fr="Démo interactive" data-en="Interactive demo">Démo interactive</h2>
+      <div class="demo-shell">
+      <div class="screen" id="screen" role="tabpanel" aria-labelledby="tab-music">
+        <svg class="wallpaper" viewBox="0 0 1600 900" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#landscape" width="1600" height="900"/></svg>
+        <div class="demo-loading" aria-hidden="true"></div>
+        <iframe class="isl" id="islFrame" title="Démo de Lagon" data-fr-title="Démo de Lagon" data-en-title="Lagon demo" tabindex="0"></iframe>
+        <div class="toast" id="toast" role="status"></div>
+        <div class="taskbar" aria-hidden="true">
+          <div class="tb-search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><span data-fr="Rechercher" data-en="Search">Rechercher</span></div>
+          <div class="tb-app on"><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6h4.4l1.8 2h8.8A1.5 1.5 0 0 1 21 9.5v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="#F4C25B"/><path d="M3 10h18v7.5a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 17.5z" fill="#FAD777"/></svg></div>
+          <div class="tb-app"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#2F7DE1"/><path d="M12 3a9 9 0 0 1 8.5 6H12a3 3 0 0 0-2.6 1.5L5.6 5.3A9 9 0 0 1 12 3z" fill="#4FD1C5"/><circle cx="12" cy="12" r="3.4" fill="#fff"/></svg></div>
+          <div class="tb-app opt"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="#1F2328"/><path d="M7 9l3 3-3 3M12 15h5" stroke="#E6EDF0" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="tb-app opt"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5" fill="#E2557D"/><path d="M10 16.5V8l6-1.5v8.5" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="8.6" cy="16.5" r="1.6" fill="#fff"/><circle cx="14.6" cy="15" r="1.6" fill="#fff"/></svg></div>
+          <div class="tb-app on"><img src="logo-64.png" alt="" width="24" height="24" style="border-radius:6px"></div>
+          <div class="tb-tray">
+            <div class="tray-ic"><svg viewBox="0 0 24 24"><path d="M3.5 9.5a12 12 0 0 1 17 0M6.5 12.5a8 8 0 0 1 11 0M9.5 15.5a4 4 0 0 1 5 0"/><circle cx="12" cy="18.5" r=".6"/></svg><svg viewBox="0 0 24 24"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/></svg></div>
+            <div class="tb-clock"><div id="tbTime">14:32</div><div id="tbDate">08/12/2026</div></div>
+          </div>
+        </div>
       </div>
-
-      <div class="scene" data-s="claude">
-        <span class="dot pulse" style="background:var(--sun);width:14px;height:14px"></span>
-        <div class="meta"><div class="t1" data-fr="Claude travaille…" data-en="Claude is working…">Claude travaille…</div><div class="t2">Lagon · my-project</div></div>
+      <div class="demo-nav">
+      <div class="tabs" role="tablist" aria-label="Fonctions de la démo" data-fr-aria="Fonctions de la démo" data-en-aria="Demo features" id="tabs">
+        <button class="tab" role="tab" id="tab-music" data-scene="music" aria-selected="true" aria-controls="screen"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg><span data-fr="Musique" data-en="Music">Musique</span></button>
+        <button class="tab" role="tab" id="tab-launchers" data-scene="launchers" aria-selected="false" aria-controls="screen" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="4" width="6.5" height="6.5" rx="2"/><rect x="4" y="13.5" width="6.5" height="6.5" rx="2"/><rect x="13.5" y="13.5" width="6.5" height="6.5" rx="2"/></svg><span data-fr="Île ouverte" data-en="Open island">Île ouverte</span></button>
+        <button class="tab" role="tab" id="tab-notifs" data-scene="notifs" aria-selected="false" aria-controls="screen" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg><span data-fr="Notifications" data-en="Notifications">Notifications</span></button>
+        <button class="tab" role="tab" id="tab-code" data-scene="code" aria-selected="false" aria-controls="screen" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span data-fr="Codes" data-en="Codes">Codes</span></button>
+        <button class="tab" role="tab" id="tab-clip" data-scene="clip" aria-selected="false" aria-controls="screen" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="12" height="16" rx="2.5"/><path d="M9.5 3.5h5v3h-5z"/></svg><span data-fr="Presse-papiers" data-en="Clipboard">Presse-papiers</span></button>
+        <button class="tab" role="tab" id="tab-perm" data-scene="perm" aria-selected="false" aria-controls="screen" tabindex="-1"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 8l-4.5 4L8 16M16 8l4.5 4L16 16"/></svg><span>Claude Code</span></button>
       </div>
-
-      <div class="scene" data-s="perm" style="flex-direction:column;align-items:stretch;gap:0;justify-content:center">
-        <div class="t1" data-fr="Claude demande l'autorisation" data-en="Claude needs your permission">Claude demande l'autorisation</div>
-        <div class="t2" style="font-family:Consolas,monospace">npm install --save lagon-ui</div>
-        <div class="btn-row"><button type="button" class="pill ok" data-act="ok" data-fr="Accepter" data-en="Allow">Accepter</button><button type="button" class="pill no" data-act="no" data-fr="Refuser" data-en="Deny">Refuser</button></div>
+        <div class="captions">
+          <div class="cap on" data-cap="music"><h3 data-fr="Ta musique, toujours visible" data-en="Your music, always in view">Ta musique, toujours visible</h3><p data-fr="Le morceau en cours et sa pochette restent en haut de l'écran. Survole l'île pour mettre en pause ou passer au suivant." data-en="The current track and its cover stay at the top of your screen. Hover the island to pause or skip.">Le morceau en cours et sa pochette restent en haut de l'écran. Survole l'île pour mettre en pause ou passer au suivant.</p></div>
+          <div class="cap" data-cap="launchers" aria-hidden="true"><h3 data-fr="L'île ouverte" data-en="The open island">L'île ouverte</h3><p data-fr="Au survol, l'île s'agrandit : commandes du lecteur, petits outils et tes boutons vers tes applis et sites préférés." data-en="On hover, the island expands: player controls, small tools and your buttons to your favorite apps and sites.">Au survol, l'île s'agrandit : commandes du lecteur, petits outils et tes boutons vers tes applis et sites préférés.</p></div>
+          <div class="cap" data-cap="notifs" aria-hidden="true"><h3 data-fr="Tes notifications" data-en="Your notifications">Tes notifications</h3><p data-fr="Un message arrive : l'appli, l'expéditeur et le texte s'affichent, sans que tu changes de fenêtre." data-en="A message comes in: the app, the sender and the text show up, without you switching windows.">Un message arrive : l'appli, l'expéditeur et le texte s'affichent, sans que tu changes de fenêtre.</p></div>
+          <div class="cap" data-cap="code" aria-hidden="true"><h3 data-fr="Tes codes de vérification" data-en="Your verification codes">Tes codes de vérification</h3><p data-fr="Le code reçu sur Gmail s'affiche en grand, prêt à copier d'un clic." data-en="The code sent to your Gmail shows in large print, ready to copy in one click.">Le code reçu sur Gmail s'affiche en grand, prêt à copier d'un clic.</p></div>
+          <div class="cap" data-cap="clip" aria-hidden="true"><h3 data-fr="Ton presse-papiers" data-en="Your clipboard">Ton presse-papiers</h3><p data-fr="Retrouve ce que tu as copié, cherche dans l'historique et épingle ce que tu réutilises." data-en="Find what you copied, search your history and pin what you reuse.">Retrouve ce que tu as copié, cherche dans l'historique et épingle ce que tu réutilises.</p></div>
+          <div class="cap" data-cap="perm" aria-hidden="true"><h3 data-fr="Claude Code" data-en="Claude Code">Claude Code</h3><p data-fr="Claude demande à lancer une commande : tu l'autorises ou tu la refuses depuis l'île, sans retourner au terminal." data-en="Claude asks to run a command: deny or allow it from the island, without going back to the terminal.">Claude demande à lancer une commande : tu l'autorises ou tu la refuses depuis l'île, sans retourner au terminal.</p></div>
+        </div>
+        <p class="demo-hint" data-fr="C'est la vraie interface de Lagon : survole-la ou touche-la pour l'essayer." data-en="This is Lagon's real interface: hover or tap it to try it.">C'est la vraie interface de Lagon : survole-la ou touche-la pour l'essayer.</p>
+        <p class="sr-only" id="capLive" aria-live="polite"></p>
       </div>
-
-      <div class="scene" data-s="code">
-        <div class="meta"><div class="t2" data-fr="Code de vérification · Gmail" data-en="Verification code · Gmail">Code de vérification · Gmail</div><div class="code">482 913</div></div>
-        <span class="pill ok" style="font-size:12px" data-fr="Copié" data-en="Copied">Copié</span>
-      </div>
-
-      <div class="scene" data-s="mail">
-        <div class="gm"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
-        <div class="meta"><div class="t1">Camille Martin</div><div class="t2" data-fr="Rendu du projet de vendredi" data-en="Friday project hand-in">Rendu du projet de vendredi</div></div>
-      </div>
-
-      <div class="scene res" data-s="ok">
-        <svg viewBox="0 0 24 24" stroke="#30d158"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Autorisé" data-en="Allowed">Autorisé</span>
-      </div>
-
-      <div class="scene res" data-s="no">
-        <svg viewBox="0 0 24 24" stroke="#ff453a"><path d="M6 6l12 12M18 6L6 18"/></svg><span data-fr="Refusé" data-en="Denied">Refusé</span>
       </div>
     </div>
   </div>
+</section>
 
-</div></header>
-
-<main>
-<section id="demo"><div class="wrap">
-  <h2 class="reveal" data-fr="Essaie-le, pour de vrai" data-en="Try it for real">Essaie-le, pour de vrai</h2>
-  <p class="intro reveal" data-fr="C'est la vraie interface de Lagon qui tourne dans ta page. Survole l'île, ouvre le presse-papiers, les notifications ou le minuteur, et déclenche des événements juste en dessous." data-en="This is Lagon's real interface running in your page. Hover the island, open the clipboard, notifications or timer, and trigger events right below.">C'est la vraie interface de Lagon qui tourne dans ta page. Survole l'île, ouvre le presse-papiers, les notifications ou le minuteur, et déclenche des événements juste en dessous.</p>
-  <div class="desk reveal" id="desk">
-    <div class="win">
-      <div class="bar2"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span>lagon-demo — Visual Studio Code</span></div>
-      <div class="code2"><b style="width:46%"></b><b style="width:68%;background:color-mix(in srgb,var(--lagoon) 40%,transparent)"></b><b style="width:54%"></b><b style="width:38%;background:color-mix(in srgb,var(--sun) 45%,transparent)"></b><b style="width:72%"></b><b style="width:50%"></b></div>
-      <div class="term" id="term"></div>
+<!-- ===================== FONCTIONNALITÉS ===================== -->
+<section class="section" id="fonctionnalites">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow" data-fr="Fonctionnalités" data-en="Features">Fonctionnalités</span>
+      <h2 data-fr="Tout ce qui t'interrompt, au même endroit." data-en="Everything that interrupts you, in one place.">Tout ce qui t'interrompt, au même endroit.</h2>
+      <p data-fr="Lagon rassemble ce qui t'oblige d'habitude à changer de fenêtre. Tu jettes un œil, tu réponds d'un clic, tu reprends." data-en="Lagon gathers what usually makes you switch windows. Glance, answer in one click, carry on.">Lagon rassemble ce qui t'oblige d'habitude à changer de fenêtre. Tu jettes un œil, tu réponds d'un clic, tu reprends.</p>
     </div>
-    <div class="taskbar"><i></i><i></i><i></i><i></i><span class="clk" id="deskClock"></span></div>
-    <div class="setwin" id="setWin"><div class="swbar"><i class="swx" id="setClose" role="button" aria-label="Fermer / Close" title="Fermer / Close"></i><i></i><i></i><span data-fr="Réglages — Lagon" data-en="Settings — Lagon">Réglages — Lagon</span></div><iframe id="setFrame" title="Réglages / Settings"></iframe></div>
-    <iframe class="isl" id="islFrame" title="Lagon" allowtransparency="true"></iframe>
-    <div class="dtoast" id="dtoast"></div>
-  </div>
-  <div class="sim" id="sim">
-    <button type="button" data-cmd="music" data-fr="Musique suivante" data-en="Next track">Musique suivante</button>
-    <button type="button" data-cmd="mail" data-fr="Nouveau mail" data-en="New mail">Nouveau mail</button>
-    <button type="button" data-cmd="notif" data-fr="Notification Discord" data-en="Discord notification">Notification Discord</button>
-    <button type="button" data-cmd="code" data-fr="Code de vérification" data-en="Verification code">Code de vérification</button>
-    <button type="button" data-cmd="perm" data-fr="Claude demande une autorisation" data-en="Claude asks permission">Claude demande une autorisation</button>
-    <button type="button" data-cmd="clip" data-fr="Copier du texte" data-en="Copy some text">Copier du texte</button>
-  </div>
-  <p class="simhint" data-fr="Les boutons ci-dessus simulent ce que Windows et Claude Code enverraient. Rien ne sort de ton navigateur." data-en="The buttons above simulate what Windows and Claude Code would send. Nothing leaves your browser.">Les boutons ci-dessus simulent ce que Windows et Claude Code enverraient. Rien ne sort de ton navigateur.</p>
-</div></section>
 
-<section id="fonctions"><div class="wrap">
-  <h2 class="reveal" data-fr="Ce que l'île affiche" data-en="What the island shows">Ce que l'île affiche</h2>
-  <p class="intro reveal" data-fr="L'île reste petite quand il ne se passe rien, et s'ouvre quand tu en as besoin." data-en="The island stays small when nothing happens, and opens up when you need it.">L'île reste petite quand il ne se passe rien, et s'ouvre quand tu en as besoin.</p>
+    <div class="bento">
+      <article class="card big tint c-7 reveal">
+        <h3 data-fr="Contrôle ta musique sans changer de fenêtre." data-en="Control your music without switching windows.">Contrôle ta musique sans changer de fenêtre.</h3>
+        <p data-fr="Pochette, titre, progression et commandes du lecteur. Fonctionne avec Spotify, Deezer, ton navigateur et toute appli qui s'affiche dans les contrôles média de Windows. Avec les paroles synchronisées si tu veux chanter." data-en="Cover art, title, progress and player controls. Works with Spotify, Deezer, your browser and any app that shows up in Windows media controls. With synced lyrics if you feel like singing.">Pochette, titre, progression et commandes du lecteur. Fonctionne avec Spotify, Deezer, ton navigateur et toute appli qui s'affiche dans les contrôles média de Windows. Avec les paroles synchronisées si tu veux chanter.</p>
+        <div class="vis" aria-hidden="true">
+          <div class="isle">
+            <div class="isle-row" style="padding-top:18px">
+              <div class="art"></div>
+              <div style="flex:1;min-width:0"><div class="t1" data-fr="Marée basse" data-en="Low Tide">Marée basse</div><div class="t2">Les Atolls · Spotify</div>
+                <div class="progress"><i></i></div><div class="times"><span>0:47</span><span>3:16</span></div></div>
+            </div>
+            <div class="ctrls"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg><span class="pp"><svg viewBox="0 0 24 24"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg></span><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z"/></svg></div>
+            <div class="lyric"><b data-fr="Et la mer efface nos pas" data-en="And the sea erases our steps">Et la mer efface nos pas</b></div>
+          </div>
+        </div>
+      </article>
 
-  <div class="feature reveal">
-    <div class="txt">
-      <h3 data-fr="Claude Code, sans quitter ton travail" data-en="Claude Code, without leaving your work">Claude Code, sans quitter ton travail</h3>
-      <p data-fr="Vois d'un coup d'œil si Claude travaille, attend ta réponse ou a terminé. Quand il demande une autorisation, tu acceptes ou refuses directement depuis l'île." data-en="See at a glance whether Claude is working, waiting for you, or done. When it asks for permission, allow or deny straight from the island.">Vois d'un coup d'œil si Claude travaille, attend ta réponse ou a terminé. Quand il demande une autorisation, tu acceptes ou refuses directement depuis l'île.</p>
-      <ul>
-        <li data-fr="Un état clair : travaille, attend, terminé" data-en="A clear status: working, waiting, done">Un état clair : travaille, attend, terminé</li>
-        <li data-fr="Accepter / refuser sans retourner au terminal" data-en="Allow / deny without going back to the terminal">Accepter / refuser sans retourner au terminal</li>
-      </ul>
+      <article class="card big c-5 reveal">
+        <h3 data-fr="Réponds à Claude Code sans quitter ton travail." data-en="Answer Claude Code without leaving your work.">Réponds à Claude Code sans quitter ton travail.</h3>
+        <p data-fr="Vois s'il travaille, attend ta réponse ou a fini. Quand il demande une autorisation, accepte ou refuse depuis l'île." data-en="See whether it's working, waiting for you or done. When it asks for permission, allow or deny from the island.">Vois s'il travaille, attend ta réponse ou a fini. Quand il demande une autorisation, accepte ou refuse depuis l'île.</p>
+        <div class="vis" aria-hidden="true" style="flex-direction:column">
+          <div class="isle" style="padding:16px 18px">
+            <div class="t1" data-fr="Claude demande : Bash" data-en="Claude asks: Bash">Claude demande : Bash</div>
+            <div class="cmd">npm run build</div>
+            <div class="pills"><span class="pill no" data-fr="Refuser" data-en="Deny">Refuser</span><span class="pill ok" data-fr="Autoriser cette fois" data-en="Allow once">Autoriser cette fois</span></div>
+          </div>
+          <div class="states">
+            <span class="state"><i style="background:#F79C59"></i><span data-fr="Travaille" data-en="Working">Travaille</span></span>
+            <span class="state"><i style="background:#FFD60A"></i><span data-fr="Attend" data-en="Waiting">Attend</span></span>
+            <span class="state"><i style="background:#30D158"></i><span data-fr="Terminé" data-en="Done">Terminé</span></span>
+          </div>
+        </div>
+      </article>
+
+      <article class="card c-4 reveal">
+        <h3 data-fr="Reste informé sans être interrompu." data-en="Stay informed without being interrupted.">Reste informé sans être interrompu.</h3>
+        <p data-fr="Les notifications Windows s'affichent dans l'île : l'appli, l'expéditeur, le message. Celles que tu as manquées t'attendent dans l'île." data-en="Windows notifications show up in the island: the app, the sender, the message. The ones you missed wait for you in the island.">Les notifications Windows s'affichent dans l'île : l'appli, l'expéditeur, le message. Celles que tu as manquées t'attendent dans l'île.</p>
+        <div class="vis" aria-hidden="true">
+          <div class="isle"><div class="isle-row">
+            <div class="app-ic" style="background:#5865F2">D</div>
+            <div style="min-width:0"><div class="t2">Discord</div><div class="t1">Léa</div><div class="t2" data-fr="T'as vu le nouveau site ?" data-en="Did you see the new site?">T'as vu le nouveau site ?</div></div>
+          </div></div>
+        </div>
+      </article>
+
+      <article class="card c-4 reveal">
+        <h3 data-fr="Tes codes, sans ouvrir ta messagerie." data-en="Your codes, without opening your inbox.">Tes codes, sans ouvrir ta messagerie.</h3>
+        <p data-fr="Un site t'envoie un code de vérification sur Gmail ? Il apparaît en grand, prêt à copier." data-en="A site emails a verification code to your Gmail? It appears in large print, ready to copy.">Un site t'envoie un code de vérification sur Gmail ? Il apparaît en grand, prêt à copier.</p>
+        <div class="vis" aria-hidden="true">
+          <div class="isle"><div class="isle-row" style="justify-content:space-between">
+            <div><div class="t2" data-fr="Code de vérification · GitHub" data-en="Verification code · GitHub">Code de vérification · GitHub</div><div class="code-big">482913</div></div>
+            <span class="pill no" data-fr="Copier" data-en="Copy">Copier</span>
+          </div></div>
+        </div>
+      </article>
+
+      <article class="card c-4 reveal">
+        <h3 data-fr="Retrouve ce que tu as copié." data-en="Find what you copied.">Retrouve ce que tu as copié.</h3>
+        <p data-fr="L'historique du presse-papiers, avec recherche. Épingle ce que tu réutilises souvent." data-en="Your clipboard history, searchable. Pin what you reuse often.">L'historique du presse-papiers, avec recherche. Épingle ce que tu réutilises souvent.</p>
+        <div class="vis" aria-hidden="true">
+          <div class="isle"><ul class="clips">
+            <li><span>https://evanm0810.com</span><svg viewBox="0 0 24 24"><path d="M9 4h6l-1 6 3 3H7l3-3zM12 13v7"/></svg></li>
+            <li><span data-fr="Rendez-vous jeudi 14 h, salle B" data-en="Meeting Thursday 2 pm, room B">Rendez-vous jeudi 14 h, salle B</span><time data-fr="12 min" data-en="12 min">12 min</time></li>
+            <li><span>git commit -m "Nouvelle démo"</span><time>40 min</time></li>
+          </ul></div>
+        </div>
+      </article>
+
+      <article class="card c-5 reveal">
+        <h3 data-fr="Tes applis favorites, à un clic." data-en="Your favorite apps, one click away.">Tes applis favorites, à un clic.</h3>
+        <p data-fr="Jusqu'à 5 boutons pour ouvrir une appli ou un site. Choisis l'icône dans la banque intégrée et la couleur qui te plaît. Le bouton « Ma musique » ouvre ton lecteur." data-en="Up to 5 buttons to open an app or a site. Pick the icon from the built-in library and any color you like. The “My music” button opens your player.">Jusqu'à 5 boutons pour ouvrir une appli ou un site. Choisis l'icône dans la banque intégrée et la couleur qui te plaît. Le bouton « Ma musique » ouvre ton lecteur.</p>
+        <div class="vis" aria-hidden="true">
+          <div class="isle" style="width:auto"><div class="launch">
+            <span><svg viewBox="0 0 24 24" stroke="#4FD1C5"><path d="M4 11l8-7 8 7v9H4z"/></svg></span>
+            <span><svg viewBox="0 0 24 24" stroke="#F79C59"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span>
+            <span><svg viewBox="0 0 24 24" stroke="#A5B4FC"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></span>
+            <span><svg viewBox="0 0 24 24" stroke="#F472B6"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></span>
+            <span><svg viewBox="0 0 24 24" stroke="#FAD777"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+          </div></div>
+        </div>
+      </article>
+
+      <article class="card c-7 reveal">
+        <h3 data-fr="Les petits outils du quotidien." data-en="Small everyday tools.">Les petits outils du quotidien.</h3>
+        <p data-fr="Ils se cachent dans l'île ouverte, à portée de souris." data-en="They live in the open island, a hover away.">Ils se cachent dans l'île ouverte, à portée de souris.</p>
+        <div class="vis">
+          <div class="tools">
+            <div class="tool"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 2M10 2.5h4"/></svg><div><b data-fr="Minuteur" data-en="Timer">Minuteur</b><span data-fr="Lancé en un clic, visible d'un coup d'œil." data-en="Started in one click, visible at a glance.">Lancé en un clic, visible d'un coup d'œil.</span></div></div>
+            <div class="tool"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h3l4 3.5v-11L7 10z"/><path d="M15 9.5a4 4 0 0 1 0 5M17.5 7a7.5 7.5 0 0 1 0 10"/></svg><div><b data-fr="Volume par appli" data-en="Per-app volume">Volume par appli</b><span data-fr="Règle chaque appli et choisis la sortie audio." data-en="Adjust each app and pick the audio output.">Règle chaque appli et choisis la sortie audio.</span></div></div>
+            <div class="tool"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8V5.5A1.5 1.5 0 0 1 5.5 4H8M16 4h2.5A1.5 1.5 0 0 1 20 5.5V8M20 16v2.5a1.5 1.5 0 0 1-1.5 1.5H16M8 20H5.5A1.5 1.5 0 0 1 4 18.5V16"/><path d="M8 12h8"/></svg><div><b data-fr="Captures d'écran" data-en="Screenshots">Captures d'écran</b><span data-fr="Zone ou plein écran, avec lecture du texte et des QR codes." data-en="Region or full screen, with text and QR code reading.">Zone ou plein écran, avec lecture du texte et des QR codes.</span></div></div>
+            <div class="tool"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><div><b data-fr="Téléchargements" data-en="Downloads">Téléchargements</b><span data-fr="Colle un lien de vidéo ou de musique, l'île s'occupe du reste." data-en="Paste a video or music link, the island handles the rest.">Colle un lien de vidéo ou de musique, l'île s'occupe du reste.</span></div></div>
+          </div>
+        </div>
+      </article>
     </div>
-    <div class="demo"><div class="static col">
-      <div class="t1" data-fr="Claude demande l'autorisation" data-en="Claude needs your permission">Claude demande l'autorisation</div>
-      <div class="t2" style="font-family:Consolas,monospace;margin-top:2px">echo test &gt; autorisation-test.txt</div>
-      <div class="btn-row"><span class="pill ok" data-fr="Accepter" data-en="Allow">Accepter</span><span class="pill no" data-fr="Refuser" data-en="Deny">Refuser</span></div>
-    </div></div>
-  </div>
 
-  <div class="feature rev reveal">
-    <div class="txt">
-      <h3 data-fr="Ta musique, toujours sous la main" data-en="Your music, always at hand">Ta musique, toujours sous la main</h3>
-      <p data-fr="Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre." data-en="Title, cover art, a progress bar with elapsed and total time, and player controls. The “My music” button opens your favorite app: Spotify, Deezer, Apple Music or another.">Titre, pochette, barre de progression avec temps écoulé et durée totale, et contrôle du lecteur. Le bouton « Ma musique » ouvre ton application préférée : Spotify, Deezer, Apple Music ou autre.</p>
+    <ul class="more reveal" aria-label="Et aussi" data-fr-aria="Et aussi" data-en-aria="And also">
+      <li data-fr="Mode discret dans les navigateurs" data-en="Discreet mode in browsers">Mode discret dans les navigateurs</li>
+      <li data-fr="Volume et luminosité affichés dans l'île" data-en="Volume and brightness shown in the island">Volume et luminosité affichés dans l'île</li>
+      <li data-fr="Salon vocal Discord" data-en="Discord voice channel">Salon vocal Discord</li>
+      <li data-fr="Mises à jour proposées dans l'île" data-en="Updates offered in the island">Mises à jour proposées dans l'île</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ===================== PERSONNALISATION ===================== -->
+<section class="section" id="personnalisation">
+  <div class="wrap">
+    <div class="custom">
+      <div class="reveal">
+        <div class="head">
+          <span class="eyebrow" data-fr="Personnalisation" data-en="Customization">Personnalisation</span>
+          <h2 data-fr="Ton île, à ton image." data-en="Your island, your way.">Ton île, à ton image.</h2>
+          <p data-fr="Essaie ici quelques réglages de l'application." data-en="Try a few of the app's settings right here.">Essaie ici quelques réglages de l'application.</p>
+        </div>
+        <form class="controls" id="custom" style="margin-top:var(--s6)" onsubmit="return false">
+          <fieldset>
+            <legend data-fr="Couleur de l'île" data-en="Island color">Couleur de l'île</legend>
+            <div class="swatches">
+              <label class="sw"><input type="radio" name="isl" value="#000000" checked aria-label="Noir" data-fr-aria="Noir" data-en-aria="Black"><span style="--c:#000"></span></label>
+              <label class="sw"><input type="radio" name="isl" value="#13203A" aria-label="Nuit" data-fr-aria="Nuit" data-en-aria="Night"><span style="--c:#13203A"></span></label>
+              <label class="sw"><input type="radio" name="isl" value="#0E2A27" aria-label="Lagon" data-fr-aria="Lagon" data-en-aria="Lagoon"><span style="--c:#0E2A27"></span></label>
+              <label class="sw"><input type="radio" name="isl" value="#2A1730" aria-label="Prune" data-fr-aria="Prune" data-en-aria="Plum"><span style="--c:#2A1730"></span></label>
+              <label class="sw"><input type="radio" name="isl" value="#2C2C2E" aria-label="Graphite" data-fr-aria="Graphite" data-en-aria="Graphite"><span style="--c:#2C2C2E"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-fr="Couleur de l'heure" data-en="Clock color">Couleur de l'heure</legend>
+            <div class="swatches">
+              <label class="sw"><input type="radio" name="clk" value="#FFFFFF" checked aria-label="Blanc" data-fr-aria="Blanc" data-en-aria="White"><span style="--c:#fff"></span></label>
+              <label class="sw"><input type="radio" name="clk" value="#4FD1C5" aria-label="Turquoise" data-fr-aria="Turquoise" data-en-aria="Turquoise"><span style="--c:#4FD1C5"></span></label>
+              <label class="sw"><input type="radio" name="clk" value="#F79C59" aria-label="Soleil" data-fr-aria="Soleil" data-en-aria="Sun"><span style="--c:#F79C59"></span></label>
+              <label class="sw"><input type="radio" name="clk" value="#F9A8D4" aria-label="Rose" data-fr-aria="Rose" data-en-aria="Pink"><span style="--c:#F9A8D4"></span></label>
+              <label class="sw"><input type="radio" name="clk" value="#A5B4FC" aria-label="Lavande" data-fr-aria="Lavande" data-en-aria="Lavender"><span style="--c:#A5B4FC"></span></label>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend data-fr="Police de l'heure" data-en="Clock font">Police de l'heure</legend>
+            <div class="chips">
+              <label class="chip"><input type="radio" name="font" value="" checked><span data-fr="Par défaut" data-en="Default">Par défaut</span></label>
+              <label class="chip"><input type="radio" name="font" value='"Cascadia Mono",Consolas,"Geist Mono",monospace'><span data-fr="Machine" data-en="Machine">Machine</span></label>
+              <label class="chip"><input type="radio" name="font" value='Georgia,"Times New Roman",serif'><span data-fr="Classique" data-en="Classic">Classique</span></label>
+              <label class="chip"><input type="radio" name="font" value='"Segoe UI Black","Arial Black",sans-serif'><span data-fr="Épais" data-en="Bold">Épais</span></label>
+            </div>
+          </fieldset>
+        </form>
+      </div>
+      <div class="reveal">
+        <div class="preview" id="preview">
+          <svg class="wallpaper" viewBox="0 0 1600 900" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#landscape" width="1600" height="900"/></svg>
+          <div class="p-island" aria-hidden="true"><div class="art"></div><div class="p-clock" data-clock>14:32</div><div class="wave"><i></i><i></i><i></i><i></i></div></div>
+        </div>
+        <ul class="opts">
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Fond personnalisé : image, GIF ou vidéo" data-en="Custom background: image, GIF or video">Fond personnalisé : image, GIF ou vidéo</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Cartes d'accueil : météo, horloges du monde, événements du jour" data-en="Home cards: weather, world clocks, today's events">Cartes d'accueil : météo, horloges du monde, événements du jour</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Animations de fêtes et de la météo de ta ville, si tu les actives" data-en="Holiday and local weather animations, if you turn them on">Animations de fêtes et de la météo de ta ville, si tu les actives</span></li>
+          <li><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg><span data-fr="Boutons à afficher ou masquer, centrés ou non" data-en="Buttons to show or hide, centered or not">Boutons à afficher ou masquer, centrés ou non</span></li>
+        </ul>
+      </div>
     </div>
-    <div class="demo"><div class="static">
-      <div class="cover"></div>
-      <div class="meta"><div class="t1">Joie de filles</div><div class="t2">Spotify</div>
-        <div class="bar"><i></i></div><div class="times"><span>0:42</span><span>2:16</span></div></div>
-    </div></div>
   </div>
+</section>
 
-  <div class="feature reveal">
-    <div class="txt">
-      <h3 data-fr="Tes boutons, tes couleurs" data-en="Your buttons, your colors">Tes boutons, tes couleurs</h3>
-      <p data-fr="Ajoute jusqu'à 5 boutons pour ouvrir tes applications ou sites favoris. Choisis leur icône dans une banque dédiée, et donne-leur la couleur que tu veux pour qu'ils s'accordent." data-en="Add up to 5 buttons to open your favorite apps or sites. Pick their icon from a built-in library and give them any color so they match.">Ajoute jusqu'à 5 boutons pour ouvrir tes applications ou sites favoris. Choisis leur icône dans une banque dédiée, et donne-leur la couleur que tu veux pour qu'ils s'accordent.</p>
+<!-- ===================== CONFIDENTIALITÉ ===================== -->
+<section class="section" id="confidentialite">
+  <div class="wrap">
+    <div class="head center reveal">
+      <span class="eyebrow" data-fr="Confidentialité" data-en="Privacy">Confidentialité</span>
+      <h2 data-fr="Ce qui reste sur ton PC, et ce qui en sort." data-en="What stays on your PC, and what leaves it.">Ce qui reste sur ton PC, et ce qui en sort.</h2>
+      <p data-fr="Lagon tourne sur ton ordinateur. Pas de compte, pas de serveur du projet." data-en="Lagon runs on your computer. No account, no project server.">Lagon tourne sur ton ordinateur. Pas de compte, pas de serveur du projet.</p>
     </div>
-    <div class="demo"><div class="static col"><div class="toolbar">
-      <div class="tb"><svg viewBox="0 0 24 24" style="stroke:var(--sun)"><path d="M4 11l8-7 8 7v9H4z"/></svg></div>
-      <div class="tb"><svg viewBox="0 0 24 24" style="stroke:var(--sun)"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div>
-      <div class="tb"><svg viewBox="0 0 24 24" style="stroke:var(--sun)"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5"/></svg></div>
-      <div class="tb"><svg viewBox="0 0 24 24" style="stroke:var(--sun)"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M8 10v4M6 12h4M16 11h.01M18 13h.01"/></svg></div>
-      <div class="tb"><svg viewBox="0 0 24 24" style="stroke:var(--sun)"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></div>
-    </div></div></div>
+    <div class="privacy">
+      <div class="pv reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <h3 data-fr="Stocké sur ton PC" data-en="Stored on your PC">Stocké sur ton PC</h3>
+        <ul>
+          <li data-html data-fr="Réglages, journal et caches, dans <code>%USERPROFILE%\.dynamicisland</code>" data-en="Settings, log and caches, in <code>%USERPROFILE%\.dynamicisland</code>">Réglages, journal et caches, dans <code>%USERPROFILE%\.dynamicisland</code></li>
+          <li data-fr="Mot de passe d'application Gmail et jetons Spotify et Discord, chiffrés avec DPAPI : seule ta session Windows peut les lire" data-en="Gmail app password and Spotify and Discord tokens, encrypted with DPAPI: only your Windows session can read them">Mot de passe d'application Gmail et jetons Spotify et Discord, chiffrés avec DPAPI : seule ta session Windows peut les lire</li>
+          <li data-fr="Pour tout effacer : supprime l'exe et ce dossier" data-en="To erase everything: delete the exe and that folder">Pour tout effacer : supprime l'exe et ce dossier</li>
+        </ul>
+      </div>
+      <div class="pv reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>
+        <h3 data-fr="Envoyé à des services tiers" data-en="Sent to third-party services">Envoyé à des services tiers</h3>
+        <p data-fr="Seulement quand tu utilises la fonction qui en a besoin, directement depuis ton PC :" data-en="Only when you use the feature that needs it, straight from your PC:">Seulement quand tu utilises la fonction qui en a besoin, directement depuis ton PC :</p>
+        <ul>
+          <li data-fr="Gmail, pour lire les codes (sans jamais modifier tes mails)" data-en="Gmail, to read codes (your emails are never modified)">Gmail, pour lire les codes (sans jamais modifier tes mails)</li>
+          <li data-fr="LRCLIB pour les paroles, Open-Meteo pour la météo" data-en="LRCLIB for lyrics, Open-Meteo for weather">LRCLIB pour les paroles, Open-Meteo pour la météo</li>
+          <li data-fr="GitHub, une fois par jour, pour vérifier les mises à jour (désactivable)" data-en="GitHub, once a day, to check for updates (can be turned off)">GitHub, une fois par jour, pour vérifier les mises à jour (désactivable)</li>
+        </ul>
+      </div>
+      <div class="pv zero reveal">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg>
+        <h3 data-fr="Envoyé au développeur" data-en="Sent to the developer">Envoyé au développeur</h3>
+        <div class="big" data-fr="Rien." data-en="Nothing.">Rien.</div>
+        <p data-fr="Aucune télémétrie, aucune statistique d'utilisation, aucun pistage. Le code est ouvert : tu peux le vérifier." data-en="No telemetry, no usage statistics, no tracking. The code is open: you can check it.">Aucune télémétrie, aucune statistique d'utilisation, aucun pistage. Le code est ouvert : tu peux le vérifier.</p>
+      </div>
+    </div>
+    <div class="under reveal">
+      <a class="link" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/blob/main/PRIVACY.md" target="_blank" rel="noopener"><span data-fr="Politique de confidentialité, service par service" data-en="Privacy policy, service by service">Politique de confidentialité, service par service</span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-5-5 5 5-5 5"/></svg></a>
+    </div>
   </div>
+</section>
 
-  <div class="grid">
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 8-3 8h18s-3-1-3-8M10 20a2 2 0 004 0"/></svg></div><h3 data-fr="Notifications" data-en="Notifications">Notifications</h3><p data-fr="Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude." data-en="They show up normally in the island. A discreet mode in browsers keeps only music and Claude.">Elles s'affichent normalement dans l'île. Un mode discret dans les navigateurs ne garde que la musique et Claude.</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></div><h3 data-fr="Codes Gmail" data-en="Gmail codes">Codes Gmail</h3><p data-fr="Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés." data-en="Your verification codes pop up in the island, ready to copy. Your emails are never modified.">Tes codes de vérification apparaissent dans l'île, prêts à copier. Tes mails ne sont jamais modifiés.</p></div>
+<!-- ===================== INSTALLATION ===================== -->
+<section class="section" id="installer">
+  <div class="wrap">
+    <div class="head reveal">
+      <span class="eyebrow" data-fr="Installation" data-en="Installation">Installation</span>
+      <h2 data-fr="Trois étapes, et l'île est là." data-en="Three steps, and the island is there.">Trois étapes, et l'île est là.</h2>
+    </div>
+    <div class="install">
+      <ol class="steps">
+        <li class="step reveal"><div>
+          <h3 data-fr="Télécharge Lagon.exe" data-en="Download Lagon.exe">Télécharge Lagon.exe</h3>
+          <p data-html data-fr="Un seul fichier, sans installateur. Range-le dans un dossier qui ne bougera pas, par exemple <b>Documents</b> : c'est ce fichier que Windows lance au démarrage si tu actives l'option." data-en="A single file, no installer. Put it in a folder that won't move, such as <b>Documents</b>: that's the file Windows starts at login if you turn the option on.">Un seul fichier, sans installateur. Range-le dans un dossier qui ne bougera pas, par exemple <b>Documents</b> : c'est ce fichier que Windows lance au démarrage si tu actives l'option.</p>
+        </div></li>
+        <li class="step reveal"><div>
+          <h3 data-fr="Lance-le malgré l'avertissement de Windows" data-en="Run it despite the Windows warning">Lance-le malgré l'avertissement de Windows</h3>
+          <p data-html data-fr="Lagon n'est pas signé numériquement : c'est un projet personnel, et un certificat de signature est payant. Windows SmartScreen peut donc afficher « Windows a protégé votre ordinateur ». Clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Vérifie l'empreinte du fichier avant, si tu veux être sûr qu'il vient bien de GitHub." data-en="Lagon isn't digitally signed: it's a personal project, and code signing certificates cost money. Windows SmartScreen may show “Windows protected your PC”. Click <b>More info</b>, then <b>Run anyway</b>. Check the file's fingerprint first if you want to be sure it really comes from GitHub.">Lagon n'est pas signé numériquement : c'est un projet personnel, et un certificat de signature est payant. Windows SmartScreen peut donc afficher « Windows a protégé votre ordinateur ». Clique sur <b>Informations complémentaires</b>, puis sur <b>Exécuter quand même</b>. Vérifie l'empreinte du fichier avant, si tu veux être sûr qu'il vient bien de GitHub.</p>
+        </div></li>
+        <li class="step reveal"><div>
+          <h3 data-fr="Règle-la à ton goût" data-en="Set it up your way">Règle-la à ton goût</h3>
+          <p data-fr="L'île apparaît en haut de l'écran. Survole-la puis ouvre les réglages pour choisir tes boutons, ton appli de musique, tes comptes Gmail et le lancement au démarrage." data-en="The island appears at the top of your screen. Hover it, then open the settings to pick your buttons, your music app, your Gmail accounts and launch at startup.">L'île apparaît en haut de l'écran. Survole-la puis ouvre les réglages pour choisir tes boutons, ton appli de musique, tes comptes Gmail et le lancement au démarrage.</p>
+        </div></li>
+      </ol>
+      <div class="side">
+        <div class="box reveal">
+          <dl class="specs">
+            <dt data-fr="Version" data-en="Version">Version</dt><dd><span data-ver>0.2.1</span></dd>
+            <dt data-fr="Publiée le" data-en="Released">Publiée le</dt><dd data-date data-iso="2026-12-05">5 déc. 2026</dd>
+            <dt data-fr="Taille" data-en="Size">Taille</dt><dd data-size>11 Mo</dd>
+            <dt data-fr="Système" data-en="System">Système</dt><dd data-fr="Windows 10 et 11" data-en="Windows 10 and 11">Windows 10 et 11</dd>
+            <dt data-fr="Format" data-en="Format">Format</dt><dd data-fr="Exécutable portable" data-en="Portable executable">Exécutable portable</dd>
+            <dt data-fr="Mises à jour" data-en="Updates">Mises à jour</dt><dd data-fr="Dans l'île, vérifiées par SHA-256" data-en="In the island, SHA-256 checked">Dans l'île, vérifiées par SHA-256</dd>
+          </dl>
+          <a class="btn btn-primary" style="width:100%;margin-top:var(--s5)" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe" data-dl>
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-fr="Télécharger Lagon.exe" data-en="Download Lagon.exe">Télécharger Lagon.exe</span></a>
+        </div>
+        <div class="box reveal">
+          <h3 data-fr="Vérifier le fichier" data-en="Verify the file">Vérifier le fichier</h3>
+          <p data-html data-fr="Dans PowerShell, depuis le dossier du fichier, puis compare le résultat avec <a class='link' href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe.sha256'>Lagon.exe.sha256</a>, publié avec chaque version." data-en="In PowerShell, from the file's folder, then compare the result with <a class='link' href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe.sha256'>Lagon.exe.sha256</a>, published with each release.">Dans PowerShell, depuis le dossier du fichier, puis compare le résultat avec <a class='link' href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe.sha256'>Lagon.exe.sha256</a>, publié avec chaque version.</p>
+          <div class="term"><span class="p">PS&gt; </span><span id="hashCmd">Get-FileHash .\Lagon.exe -Algorithm SHA256</span>
+            <button class="copy" type="button" data-copy="hashCmd" aria-label="Copier la commande" data-fr-aria="Copier la commande" data-en-aria="Copy the command"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V6.5A2.5 2.5 0 0 0 13.5 4h-7A2.5 2.5 0 0 0 4 6.5v7A2.5 2.5 0 0 0 6.5 16H8"/></svg></button></div>
+        </div>
+      </div>
+    </div>
   </div>
-</div></section>
+</section>
 
-<section id="confidentialite"><div class="wrap">
-  <h2 class="reveal" data-fr="Ce qui reste chez toi" data-en="What stays with you">Ce qui reste chez toi</h2>
-  <p class="intro reveal" data-fr="Lagon tourne entièrement sur ton PC. Pas de compte, pas de serveur du projet." data-en="Lagon runs entirely on your PC. No account, no project server.">Lagon tourne entièrement sur ton PC. Pas de compte, pas de serveur du projet.</p>
-  <div class="grid g4">
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg></div><h3 data-fr="100 % sur ton PC" data-en="100% on your PC">100 % sur ton PC</h3><p data-fr="Réglages, journal et caches restent dans un dossier de ton profil. Pour tout effacer, supprime l'exe et ce dossier." data-en="Settings, log and caches stay in a folder in your profile. To erase everything, delete the exe and that folder.">Réglages, journal et caches restent dans un dossier de ton profil. Pour tout effacer, supprime l'exe et ce dossier.</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></svg></div><h3 data-fr="Aucune télémétrie" data-en="No telemetry">Aucune télémétrie</h3><p data-fr="Pas de statistiques, pas de pistage. Lagon ne collecte, ne reçoit et ne stocke aucune de tes données." data-en="No statistics, no tracking. Lagon doesn't collect, receive or store any of your data.">Pas de statistiques, pas de pistage. Lagon ne collecte, ne reçoit et ne stocke aucune de tes données.</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/></svg></div><h3 data-fr="Secrets chiffrés par Windows" data-en="Secrets encrypted by Windows">Secrets chiffrés par Windows</h3><p data-fr="Ton mot de passe d'application Gmail et tes jetons Spotify et Discord sont chiffrés avec DPAPI : seule ta session Windows peut les lire." data-en="Your Gmail app password and your Spotify and Discord tokens are encrypted with DPAPI: only your Windows session can read them.">Ton mot de passe d'application Gmail et tes jetons Spotify et Discord sont chiffrés avec DPAPI : seule ta session Windows peut les lire.</p></div>
-    <div class="card reveal"><div class="ic"><svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg></div><h3 data-fr="Tu sais qui est contacté" data-en="You know who is contacted">Tu sais qui est contacté</h3><p data-fr="Chaque service n'est contacté que pour la fonction qui en a besoin, directement depuis ton PC. Tout est listé, ligne par ligne." data-en="Each service is only contacted for the feature that needs it, straight from your PC. Everything is listed, line by line.">Chaque service n'est contacté que pour la fonction qui en a besoin, directement depuis ton PC. Tout est listé, ligne par ligne.</p></div>
+<!-- ===================== FAQ ===================== -->
+<section class="section" id="faq">
+  <div class="wrap">
+    <div class="head center reveal">
+      <span class="eyebrow">FAQ</span>
+      <h2 data-fr="Questions fréquentes" data-en="Frequently asked questions">Questions fréquentes</h2>
+    </div>
+    <div class="faq reveal">
+      <details><summary><span data-fr="Qu'est-ce que Lagon ?" data-en="What is Lagon?">Qu'est-ce que Lagon ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Une Dynamic Island pour Windows : une petite barre noire en haut de l'écran qui affiche ta musique, tes notifications, tes codes de vérification et l'état de Claude Code, et s'ouvre quand tu la survoles." data-en="A Dynamic Island for Windows: a small black bar at the top of your screen that shows your music, notifications, verification codes and Claude Code's status, and opens when you hover it.">Une Dynamic Island pour Windows : une petite barre noire en haut de l'écran qui affiche ta musique, tes notifications, tes codes de vérification et l'état de Claude Code, et s'ouvre quand tu la survoles.</p></div></details>
+      <details><summary><span data-fr="Lagon est-il gratuit ?" data-en="Is Lagon free?">Lagon est-il gratuit ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Oui. Lagon est gratuit et open source, sous licence MIT. Il n'y a ni compte, ni abonnement, ni publicité." data-en="Yes. Lagon is free and open source, under the MIT license. No account, no subscription, no ads.">Oui. Lagon est gratuit et open source, sous licence MIT. Il n'y a ni compte, ni abonnement, ni publicité.</p></div></details>
+      <details><summary><span data-fr="Fonctionne-t-il sur Windows 10 et Windows 11 ?" data-en="Does it work on Windows 10 and Windows 11?">Fonctionne-t-il sur Windows 10 et Windows 11 ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Oui. Lagon utilise WebView2 de Microsoft, déjà présent sur Windows 11 et sur les Windows 10 à jour." data-en="Yes. Lagon uses Microsoft's WebView2, already included in Windows 11 and in up-to-date Windows 10.">Oui. Lagon utilise WebView2 de Microsoft, déjà présent sur Windows 11 et sur les Windows 10 à jour.</p></div></details>
+      <details><summary><span data-fr="Faut-il utiliser Claude Code ?" data-en="Do I need to use Claude Code?">Faut-il utiliser Claude Code ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Non, c'est une fonction parmi d'autres. Si tu l'utilises, installe une fois les hooks fournis dans le dépôt GitHub (Node.js nécessaire) : la marche à suivre est dans le README." data-en="No, it's one feature among others. If you use it, install the hooks from the GitHub repository once (Node.js required): the steps are in the README.">Non, c'est une fonction parmi d'autres. Si tu l'utilises, installe une fois les hooks fournis dans le dépôt GitHub (Node.js nécessaire) : la marche à suivre est dans le README.</p></div></details>
+      <details><summary><span data-fr="Fonctionne-t-il avec plusieurs écrans ?" data-en="Does it work with multiple monitors?">Fonctionne-t-il avec plusieurs écrans ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="L'île s'affiche en haut de ton écran principal. Elle ne se déplace pas d'un écran à l'autre pour l'instant." data-en="The island shows at the top of your main monitor. It doesn't move between monitors for now.">L'île s'affiche en haut de ton écran principal. Elle ne se déplace pas d'un écran à l'autre pour l'instant.</p></div></details>
+      <details><summary><span data-fr="Quelles applis de musique sont compatibles ?" data-en="Which music apps are supported?">Quelles applis de musique sont compatibles ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Toutes celles qui apparaissent dans les contrôles média de Windows (le panneau qui s'ouvre avec les touches multimédia) : Spotify, Deezer, Apple Music, les navigateurs pour YouTube et d'autres sites. Le bouton « Ma musique » ouvre celle de ton choix." data-en="Any app that shows up in Windows media controls (the panel that opens with the media keys): Spotify, Deezer, Apple Music, browsers for YouTube and other sites. The “My music” button opens the one you choose.">Toutes celles qui apparaissent dans les contrôles média de Windows (le panneau qui s'ouvre avec les touches multimédia) : Spotify, Deezer, Apple Music, les navigateurs pour YouTube et d'autres sites. Le bouton « Ma musique » ouvre celle de ton choix.</p></div></details>
+      <details><summary><span data-fr="Comment connecter Gmail ?" data-en="How do I connect Gmail?">Comment connecter Gmail ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Dans les réglages de Lagon : active la validation en deux étapes sur ton compte Google, crée un mot de passe d'application, puis colle-le avec ton adresse. Lagon lit seulement les nouveaux mails, sans jamais les modifier ni les marquer comme lus." data-en="In Lagon's settings: turn on 2-Step Verification on your Google account, create an app password, then paste it with your address. Lagon only reads new emails, never modifying them or marking them as read.">Dans les réglages de Lagon : active la validation en deux étapes sur ton compte Google, crée un mot de passe d'application, puis colle-le avec ton adresse. Lagon lit seulement les nouveaux mails, sans jamais les modifier ni les marquer comme lus.</p></div></details>
+      <details><summary><span data-fr="Lagon collecte-t-il mes données ?" data-en="Does Lagon collect my data?">Lagon collecte-t-il mes données ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="Non. Rien n'est envoyé au développeur. Tes réglages restent sur ton PC, et Lagon ne contacte un service (Gmail, GitHub, Open-Meteo…) que pour la fonction qui en a besoin. Le détail est dans la politique de confidentialité." data-en="No. Nothing is sent to the developer. Your settings stay on your PC, and Lagon only contacts a service (Gmail, GitHub, Open-Meteo…) for the feature that needs it. The details are in the privacy policy.">Non. Rien n'est envoyé au développeur. Tes réglages restent sur ton PC, et Lagon ne contacte un service (Gmail, GitHub, Open-Meteo…) que pour la fonction qui en a besoin. Le détail est dans la politique de confidentialité.</p></div></details>
+      <details><summary><span data-fr="Pourquoi Windows affiche-t-il un avertissement ?" data-en="Why does Windows show a warning?">Pourquoi Windows affiche-t-il un avertissement ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-fr="SmartScreen avertit pour les programmes peu téléchargés et non signés numériquement, ce qui est le cas de Lagon. Ce n'est pas le signe d'un virus, mais vérifie toujours que le fichier vient de la page GitHub officielle et compare son empreinte SHA-256. Inutile de désactiver les protections de Windows." data-en="SmartScreen warns about programs that are rarely downloaded and not digitally signed, which is Lagon's case. It isn't a sign of a virus, but always make sure the file comes from the official GitHub page and compare its SHA-256 fingerprint. There's no need to turn off Windows protections.">SmartScreen avertit pour les programmes peu téléchargés et non signés numériquement, ce qui est le cas de Lagon. Ce n'est pas le signe d'un virus, mais vérifie toujours que le fichier vient de la page GitHub officielle et compare son empreinte SHA-256. Inutile de désactiver les protections de Windows.</p></div></details>
+      <details><summary><span data-fr="Comment désinstaller Lagon ?" data-en="How do I uninstall Lagon?">Comment désinstaller Lagon ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-html data-fr="Si tu avais activé le lancement au démarrage, désactive-le d'abord dans les réglages. Quitte Lagon, puis supprime <code>Lagon.exe</code> et le dossier <code>%USERPROFILE%\.dynamicisland</code>. Rien d'autre n'est installé." data-en="If you turned on launch at startup, turn it off in the settings first. Quit Lagon, then delete <code>Lagon.exe</code> and the <code>%USERPROFILE%\.dynamicisland</code> folder. Nothing else is installed.">Si tu avais activé le lancement au démarrage, désactive-le d'abord dans les réglages. Quitte Lagon, puis supprime <code>Lagon.exe</code> et le dossier <code>%USERPROFILE%\.dynamicisland</code>. Rien d'autre n'est installé.</p></div></details>
+      <details><summary><span data-fr="Comment signaler un problème ou proposer une idée ?" data-en="How do I report a problem or suggest an idea?">Comment signaler un problème ou proposer une idée ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-html data-fr="Ouvre un ticket sur <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/issues' target='_blank' rel='noopener'>GitHub</a>. Dans l'application, l'onglet « Proposer une idée » des réglages prépare le ticket pour toi." data-en="Open an issue on <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/issues' target='_blank' rel='noopener'>GitHub</a>. In the app, the “Suggest an idea” tab in the settings prepares the issue for you.">Ouvre un ticket sur <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/issues' target='_blank' rel='noopener'>GitHub</a>. Dans l'application, l'onglet « Proposer une idée » des réglages prépare le ticket pour toi.</p></div></details>
+      <details><summary><span data-fr="Comment contribuer au projet ?" data-en="How can I contribute?">Comment contribuer au projet ?</span><span class="pm" aria-hidden="true"></span></summary>
+        <div class="ans"><p data-html data-fr="Le <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows' target='_blank' rel='noopener'>code source</a> est sur GitHub (Rust et Tauri). Ouvre d'abord un ticket pour en parler, puis propose une pull request." data-en="The <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows' target='_blank' rel='noopener'>source code</a> is on GitHub (Rust and Tauri). Open an issue first to discuss it, then send a pull request.">Le <a href='https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows' target='_blank' rel='noopener'>code source</a> est sur GitHub (Rust et Tauri). Ouvre d'abord un ticket pour en parler, puis propose une pull request.</p></div></details>
+    </div>
   </div>
-  <p class="note"><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/blob/main/PRIVACY.md" target="_blank" rel="noopener" style="color:var(--sun2)" data-fr="Lire la politique de confidentialité complète →" data-en="Read the full privacy policy →">Lire la politique de confidentialité complète →</a></p>
-</div></section>
+</section>
 
-<section id="installer"><div class="wrap">
-  <h2 class="reveal" data-fr="Installer Lagon" data-en="Install Lagon">Installer Lagon</h2>
-  <p class="intro reveal" data-fr="Lagon est un projet personnel : pour l'instant, tu le compiles toi-même. Ça prend quelques minutes." data-en="Lagon is a personal project: for now you build it yourself. It takes a few minutes.">Lagon est un projet personnel : pour l'instant, tu le compiles toi-même. Ça prend quelques minutes.</p>
-  <div class="steps">
-    <div class="step reveal"><h3 data-fr="Prépare Windows" data-en="Prepare Windows">Prépare Windows</h3><p data-fr="Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio." data-en="Install Rust (rustup.rs) and the Visual Studio C++ build tools.">Installe Rust (rustup.rs) et les outils de build C++ de Visual Studio.</p></div>
-    <div class="step reveal"><h3 data-fr="Récupère le code" data-en="Get the code">Récupère le code</h3><p data-fr="Clone le dépôt GitHub de Lagon." data-en="Clone the Lagon GitHub repository.">Clone le dépôt GitHub de Lagon.</p></div>
-    <div class="step reveal"><h3 data-fr="Compile et lance" data-en="Build and run">Compile et lance</h3><p data-fr="Une seule commande, et l'île apparaît en haut de ton écran." data-en="One command, and the island appears at the top of your screen.">Une seule commande, et l'île apparaît en haut de ton écran.</p></div>
+<!-- ===================== APPEL FINAL ===================== -->
+<section class="wrap" aria-labelledby="final-title">
+  <div class="final reveal">
+    <svg class="wallpaper" viewBox="0 0 1600 900" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><use href="#landscape" width="1600" height="900"/></svg>
+    <div class="p-island" aria-hidden="true"><div class="art"></div><div class="p-clock" data-clock>14:32</div><div class="wave"><i></i><i></i><i></i><i></i></div></div>
+    <h2 id="final-title" data-fr="Tout ce qui compte, en haut de l'écran." data-en="Everything that matters, at the top of your screen.">Tout ce qui compte, en haut de l'écran.</h2>
+    <p data-fr="Télécharge Lagon, et garde l'œil sur l'essentiel sans perdre le fil." data-en="Download Lagon, and keep an eye on what matters without losing focus.">Télécharge Lagon, et garde l'œil sur l'essentiel sans perdre le fil.</p>
+    <div class="cta-row">
+      <a class="btn btn-primary" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe" data-dl>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg><span data-fr="Télécharger pour Windows" data-en="Download for Windows">Télécharger pour Windows</span></a>
+      <a class="btn btn-ghost" style="background:rgba(9,11,13,.4)" href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener" data-fr="Voir sur GitHub" data-en="View on GitHub">Voir sur GitHub</a>
+    </div>
+    <ul class="facts">
+      <li><span>v<span data-ver>0.2.1</span></span></li>
+      <li data-fr="Windows 10 et 11" data-en="Windows 10 and 11">Windows 10 et 11</li>
+      <li data-fr="Gratuit et open source" data-en="Free and open source">Gratuit et open source</li>
+    </ul>
   </div>
-<pre><b>git</b> clone https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows.git
-<b>cd</b> Lagon---Dynamic-island-for-windows
-<b>cargo</b> build --release --locked
-.\target\release\dynamic-island.exe</pre>
-  <pre><b># </b><span data-fr="Optionnel : autorisations Claude Code depuis l'île" data-en="Optional: Claude Code permissions from the island">Optionnel : autorisations Claude Code depuis l'île</span>
-<b>node</b> hooks\installer-hooks.js --autorisations</pre>
-  <p class="note" data-fr="Puis ouvre une nouvelle session Claude Code. Un exécutable prêt à l'emploi sera proposé dans les versions GitHub quand le projet sera plus mûr." data-en="Then open a new Claude Code session. A ready-to-run executable will be offered in the GitHub releases once the project matures.">Puis ouvre une nouvelle session Claude Code. Un exécutable prêt à l'emploi sera proposé dans les versions GitHub quand le projet sera plus mûr.</p>
-</div></section>
+</section>
 </main>
 
-<footer><div class="wrap">
-  <div><b style="color:var(--fg)">Lagon</b> · <span data-fr="Projet personnel, sous licence MIT." data-en="Personal project, MIT licensed.">Projet personnel, sous licence MIT.</span></div>
-  <div><span data-fr="Basé sur" data-en="Based on">Basé sur</span> <a href="https://github.com/Belius303/wowisland" target="_blank" rel="noopener">WowIsland</a> (Belius303) · <a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a> · <a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener">GitHub</a></div>
-</div></footer>
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div>
+        <a class="brand" href="#top"><img src="logo-64.png" width="28" height="28" alt="" loading="lazy">Lagon</a>
+        <p data-fr="Dynamic Island pour Windows. Projet personnel et open source de EvanM0810." data-en="Dynamic Island for Windows. A personal, open source project by EvanM0810.">Dynamic Island pour Windows. Projet personnel et open source de EvanM0810.</p>
+      </div>
+      <div>
+        <h3 class="foot-h" data-fr="Produit" data-en="Product">Produit</h3>
+        <ul>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases/latest/download/Lagon.exe" data-dl data-fr="Télécharger" data-en="Download">Télécharger</a></li>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/releases" target="_blank" rel="noopener" data-fr="Notes de version" data-en="Release notes">Notes de version</a></li>
+          <li><a href="#demo" data-fr="Démo" data-en="Demo">Démo</a></li>
+          <li><a href="#faq">FAQ</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3 class="foot-h" data-fr="Projet" data-en="Project">Projet</h3>
+        <ul>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows" target="_blank" rel="noopener" data-fr="Code source" data-en="Source code">Code source</a></li>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/issues/new" target="_blank" rel="noopener" data-fr="Signaler un bug" data-en="Report a bug">Signaler un bug</a></li>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/blob/main/PRIVACY.md" target="_blank" rel="noopener" data-fr="Confidentialité" data-en="Privacy">Confidentialité</a></li>
+          <li><a href="https://github.com/EvanM0810/Lagon---Dynamic-island-for-windows/blob/main/LICENSE" target="_blank" rel="noopener" data-fr="Licence MIT" data-en="MIT license">Licence MIT</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="legal">
+      <span><span data-fr="Basé sur" data-en="Based on">Basé sur</span> <a href="https://github.com/Belius303/wowisland" target="_blank" rel="noopener">WowIsland</a> <span data-fr="de Belius303 (licence MIT)." data-en="by Belius303 (MIT license).">de Belius303 (licence MIT).</span> <span data-fr="Police Geist (SIL OFL)." data-en="Geist font (SIL OFL).">Police Geist (SIL OFL).</span></span>
+      <span data-fr="Lagon n'est pas affilié à Apple ni à Microsoft." data-en="Lagon is not affiliated with Apple or Microsoft.">Lagon n'est pas affilié à Apple ni à Microsoft.</span>
+    </div>
+  </div>
+</footer>
 
 <script>
-// couleur d'accent : change toute la page, mémorisée sur ce navigateur
-const ACC=[
-  {fr:"Soleil",en:"Sun",a:"#f79c59",b:"#ffbf80",c:"#4fd1c5"},
-  {fr:"Lagon",en:"Lagoon",a:"#4fd1c5",b:"#8ff0e6",c:"#f79c59"},
-  {fr:"Violet",en:"Violet",a:"#a78bfa",b:"#c9b8ff",c:"#4fd1c5"},
-  {fr:"Rose",en:"Pink",a:"#f472b6",b:"#ffa8d2",c:"#ffbf80"},
-  {fr:"Vert",en:"Green",a:"#4ade80",b:"#9bf0b4",c:"#4fd1c5"}
-];
-let acc=0;try{const v=parseInt(localStorage.getItem("lagon-accent"),10);if(v>=0&&v<ACC.length)acc=v}catch(e){}
-const accBox=document.getElementById("accents");
-function applyAccent(){
-  const c=ACC[acc],r=document.documentElement.style;
-  r.setProperty("--sun",c.a);r.setProperty("--sun2",c.b);r.setProperty("--lagoon",c.c);
-  [...accBox.children].forEach((b,k)=>b.classList.toggle("on",k===acc));
-}
-function labelAccents(l){
-  accBox.setAttribute("aria-label",l==="fr"?"Couleur d'accent":"Accent color");
-  [...accBox.children].forEach((b,k)=>{b.title=ACC[k][l];b.setAttribute("aria-label",ACC[k][l])});
-}
-ACC.forEach((c,k)=>{
-  const b=document.createElement("button");b.type="button";b.className="swatch";b.style.background=c.a;
-  b.onclick=()=>{acc=k;applyAccent();try{localStorage.setItem("lagon-accent",String(k))}catch(e){}};
-  accBox.appendChild(b);
-});
-applyAccent();
+(function () {
+  "use strict";
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-// démo : vraie interface Lagon dans un faux bureau (le faux backend est dans demo/mock.js)
-const frame=document.getElementById("islFrame"),desk=document.getElementById("desk"),term=document.getElementById("term");
-const setFrame=document.getElementById("setFrame"),setWin=document.getElementById("setWin");
-let rects=[],demoLang=null,toastT=null,ptrIn=false;
-function loadDemo(l){
-  if(demoLang===l)return; demoLang=l;
-  frame.src="demo/ui/index.html?lang="+l;
-  if(setWin.classList.contains("on"))setFrame.src="demo/ui/settings.html?lang="+l;
-  termReset(l);
-}
-function fit(){
-  const s=Math.min(1,desk.clientWidth/660);frame.style.transform="translateX(-50%) scale("+s+")";
-  // fenêtre des réglages : réduite pour tenir dans le bureau (au-dessus de la barre des tâches)
-  const k=Math.min(1,desk.clientWidth*.95/820,(desk.clientHeight-42-24-30)/560);
-  setWin.style.width=Math.round(820*k)+"px";setWin.style.height=Math.round(30+560*k)+"px";
-  setFrame.style.transform="scale("+k+")";
-}
-window.addEventListener("resize",fit);fit();
-function termLine(text,cls){
-  const d=document.createElement("div");d.className=cls||"";d.textContent=text;term.appendChild(d);
-  while(term.children.length>6)term.removeChild(term.firstChild);
-}
-function termReset(l){
-  term.innerHTML="";
-  termLine("$ claude","");
-  termLine(l==="fr"?"● Claude : je prépare l'installation…":"● Claude: preparing the install…","out");
-}
-function showToast(t){
-  const e=document.getElementById("dtoast");e.textContent=t;e.classList.add("on");
-  clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove("on"),2400);
-}
-// comme Rust : l'île ne capte la souris que sur ses zones, le reste du bureau reste libre
-desk.addEventListener("mousemove",e=>{
-  const r=frame.getBoundingClientRect(),k=r.width/640||1;
-  const x=(e.clientX-r.left)/k,y=(e.clientY-r.top)/k;
-  const inside=rects.some(q=>x>=q.x&&x<=q.x+q.w&&y>=q.y&&y<=q.y+q.h);
-  frame.style.pointerEvents=inside?"auto":"none";
-  if(inside!==ptrIn){ptrIn=inside;try{frame.contentWindow.postMessage({lagonHover:inside},"*")}catch(err){}}
-});
-desk.addEventListener("mouseleave",()=>{frame.style.pointerEvents="none";ptrIn=false});
-window.addEventListener("message",e=>{
-  const d=e.data;if(!d||!d.lagon)return;
-  if(d.t==="rects")rects=d.rects||[];
-  else if(d.t==="leave"){frame.style.pointerEvents="none";ptrIn=false}
-  else if(d.t==="toast")showToast(d.text);
-  else if(d.t==="closeSettings")closeSet();
-  else if(d.t==="lang"&&(d.lang==="fr"||d.lang==="en")&&d.lang!==lang){lang=d.lang;setLang(lang)}
-  else if(d.t==="term")termLine(d.text,d.cls);
-  else if(d.t==="evt"&&e.source===setFrame.contentWindow){try{frame.contentWindow.postMessage({lagonEvt:{name:d.name,payload:d.payload}},"*")}catch(err){}}
-  else if(d.t==="settings"&&e.source===frame.contentWindow){setFrame.src="demo/ui/settings.html?lang="+lang;setWin.classList.add("on");fit()}
-});
-document.getElementById("sim").addEventListener("click",e=>{
-  const b=e.target.closest("[data-cmd]");if(!b)return;
-  try{frame.contentWindow.postMessage({lagonCmd:b.dataset.cmd},"*")}catch(err){}
-});
-const closeSet=()=>{setWin.classList.remove("on");setFrame.removeAttribute("src")};
-document.getElementById("setClose").onclick=closeSet;
-window.addEventListener("keydown",e=>{if(e.key==="Escape")closeSet()});
-const clk=document.getElementById("deskClock");
-(function tick(){const n=new Date();clk.textContent=n.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});setTimeout(tick,20000)})();
+  /* ---------- apparition au scroll (en premier : si la suite plante, rien ne reste caché) ---------- */
+  clearTimeout(window.__rv);
+  if ("IntersectionObserver" in window && !reduce) {
+    var io = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); } });
+    }, { threshold: 0.1, rootMargin: "0px 0px -40px 0px" });
+    $$(".reveal").forEach(function (el) { io.observe(el); });
+  } else {
+    document.documentElement.classList.add("rv-all");
+  }
 
-// langue : FR par défaut, EN si le navigateur est en anglais ou si choisi
-const els=[...document.querySelectorAll("[data-fr]")];
-function setLang(l){
-  document.documentElement.lang=l;
-  els.forEach(e=>e.textContent=e.dataset[l]);
-  document.title=l==="fr"?"Lagon — Dynamic Island pour Windows":"Lagon — Dynamic Island for Windows";
-  document.getElementById("lang").textContent=l==="fr"?"EN":"FR";
-  labelAccents(l);
-  loadDemo(l);
-  try{localStorage.setItem("lagon-lang",l)}catch(e){}
-}
-let saved=null;try{saved=localStorage.getItem("lagon-lang")}catch(e){}
-let lang=saved||((navigator.language||"fr").toLowerCase().startsWith("fr")?"fr":"en");
-setLang(lang);
-document.getElementById("lang").onclick=()=>{lang=lang==="fr"?"en":"fr";setLang(lang)};
+  /* ---------- langue ---------- */
+  var lang;
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    $$("[data-fr]").forEach(function (el) {
+      var v = el.getAttribute("data-" + l);
+      if (v == null) return;
+      if (el.hasAttribute("data-html")) el.innerHTML = v; else el.textContent = v;
+    });
+    $$("[data-fr-aria]").forEach(function (el) { el.setAttribute("aria-label", el.getAttribute("data-" + l + "-aria")); });
+    $$("[data-fr-title]").forEach(function (el) { el.setAttribute("title", el.getAttribute("data-" + l + "-title")); });
+    document.title = l === "fr" ? "Lagon — Dynamic Island pour Windows" : "Lagon — Dynamic Island for Windows";
+    $$(".lang").forEach(function (b) { b.textContent = l === "fr" ? "EN" : "FR"; b.setAttribute("aria-label", l === "fr" ? "English version" : "Version française"); });
+    showCaption();
+    formatRelease();
+    loadDemo(l);
+    try { localStorage.setItem("lagon-lang", l); } catch (e) {}
+  }
+  $$("[data-lang-toggle]").forEach(function (b) { b.addEventListener("click", function () { setLang(lang === "fr" ? "en" : "fr"); closeMenu(); }); });
 
-// île : boucle automatique, mais chaque scène peut aussi être déclenchée à la main
-const isl=document.getElementById("island"),scenes=[...isl.querySelectorAll(".scene")];
-const trig=[...document.querySelectorAll("[data-demo]")];
-const CFG={
-  idle:{s:null,w:124,h:32,r:16,t:1200},
-  music:{s:"music",w:380,h:92,r:30,t:4500},
-  claude:{s:"claude",w:330,h:64,r:28,t:3500},
-  perm:{s:"perm",w:400,h:124,r:32,t:9000},
-  code:{s:"code",w:340,h:78,r:28,t:4000},
-  mail:{s:"mail",w:380,h:78,r:28,t:4000},
-  ok:{s:"ok",w:230,h:56,r:28,t:1700},
-  no:{s:"no",w:230,h:56,r:28,t:1700}
-};
-const loop=[["idle",1800],["music",4200],["idle",900],["claude",3000],["perm",4200],["idle",900],["code",3400],["idle",900],["mail",3400]];
-let timer=null,idx=0;
-function show(k){
-  const c=CFG[k];
-  scenes.forEach(e=>e.classList.toggle("on",e.dataset.s===c.s));
-  isl.classList.toggle("compact",!c.s);
-  isl.style.width=c.w+"px";isl.style.height=c.h+"px";isl.style.borderRadius=c.r+"px";
-  trig.forEach(b=>b.classList.toggle("act",b.dataset.demo===k));
-  return c;
-}
-function auto(){
-  const [k,t]=loop[idx];show(k);idx=(idx+1)%loop.length;timer=setTimeout(auto,t);
-}
-function play(k){
-  clearTimeout(timer);
-  const c=show(k);
-  // après une scène choisie : retour au repos, puis la boucle reprend si plus personne ne clique
-  timer=setTimeout(()=>{show("idle");timer=setTimeout(auto,6000)},c.t);
-}
-trig.forEach(b=>b.onclick=()=>play(b.dataset.demo));
-isl.querySelectorAll("[data-act]").forEach(b=>b.onclick=()=>play(b.dataset.act));
-auto();
+  /* ---------- navigation ---------- */
+  var nav = $("#nav"), menuBtn = $("#menuBtn"), menu = $("#mobileMenu");
+  function closeMenu() { menu.classList.remove("open"); menuBtn.setAttribute("aria-expanded", "false"); }
+  menuBtn.addEventListener("click", function () {
+    var open = menuBtn.getAttribute("aria-expanded") !== "true";
+    menuBtn.setAttribute("aria-expanded", String(open)); menu.classList.toggle("open", open);
+  });
+  $$("a", menu).forEach(function (a) { a.addEventListener("click", closeMenu); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && menu.classList.contains("open")) { closeMenu(); menuBtn.focus(); } });
+  addEventListener("scroll", function () { nav.classList.toggle("scrolled", scrollY > 8); }, { passive: true });
 
-// apparition au scroll
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
-document.querySelectorAll(".reveal").forEach(e=>io.observe(e));
+  /* ---------- démo : la vraie interface de Lagon (docs/demo/ui) avec un faux backend (docs/demo/mock.js) ---------- */
+  var screen = $("#screen"), frame = $("#islFrame"), toastEl = $("#toast"), capLive = $("#capLive");
+  var rects = [], ptrIn = false, demoLang = null, toastT = null, current = "music", pageLoaded = false;
+  function loadDemo(l) {
+    if (!pageLoaded || demoLang === l) return;
+    demoLang = l;
+    frame.src = "demo/ui/index.html?lang=" + l;
+  }
+  // l'interface est lourde : elle ne se charge qu'après la page
+  addEventListener("load", function () { pageLoaded = true; loadDemo(lang); });
+  function send(msg) { try { frame.contentWindow.postMessage(msg, "*"); } catch (e) {} }
+  function fit() {
+    // l'île garde une taille lisible : la largeur décide ; la hauteur ne la réduit pas sous 0,85 (le panneau le plus haut fait ~370 px)
+    var w = screen.clientWidth, h = screen.clientHeight - 48 - 16;
+    var s = Math.min(1.15, (w - 24) / 460, Math.max(0.85, h / 370));
+    frame.style.transform = "translateX(-50%) scale(" + s.toFixed(3) + ")";
+  }
+  addEventListener("resize", fit); fit();
+  function hitTest(x, y) {
+    var r = frame.getBoundingClientRect(), k = r.width / 640 || 1;
+    var px = (x - r.left) / k, py = (y - r.top) / k;
+    return rects.some(function (q) { return px >= q.x && px <= q.x + q.w && py >= q.y && py <= q.y + q.h; });
+  }
+  function setPtr(inside) {
+    frame.style.pointerEvents = inside ? "auto" : "none";
+    if (inside !== ptrIn) { ptrIn = inside; send({ lagonHover: inside }); }
+  }
+  // comme dans l'appli : l'île ne capte la souris que sur ses zones, le reste du « bureau » reste libre
+  screen.addEventListener("mousemove", function (e) { setPtr(hitTest(e.clientX, e.clientY)); });
+  screen.addEventListener("mouseleave", function () { frame.style.pointerEvents = "none"; ptrIn = false; });
+  // écran tactile : toucher l'île l'ouvre, toucher le bureau la referme
+  screen.addEventListener("pointerdown", function (e) { if (e.pointerType !== "mouse") setPtr(hitTest(e.clientX, e.clientY)); });
+  function toast(t) {
+    toastEl.textContent = t; toastEl.classList.add("on");
+    clearTimeout(toastT); toastT = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+  }
+  addEventListener("message", function (e) {
+    var d = e.data;
+    if (!d || !d.lagon || e.source !== frame.contentWindow) return;
+    // l'île n'est montrée qu'une fois l'interface vraiment démarrée (sinon on garde la pastille noire)
+    if (d.t === "rects") { rects = d.rects || []; screen.classList.add("ready"); }
+    else if (d.t === "leave") { frame.style.pointerEvents = "none"; ptrIn = false; }
+    else if (d.t === "toast") toast(d.text);
+  });
+  frame.addEventListener("load", function () {
+    setTimeout(function () { send({ lagonScene: current }); }, 900);
+  });
+
+  /* ---------- onglets de la démo ---------- */
+  var tabs = $$("[role=tab]");
+  function showCaption() {
+    $$(".cap").forEach(function (c) {
+      var on = c.dataset.cap === current;
+      c.classList.toggle("on", on);
+      if (on) { c.removeAttribute("aria-hidden"); capLive.textContent = c.textContent; } else c.setAttribute("aria-hidden", "true");
+    });
+  }
+  function select(tab, focus) {
+    tabs.forEach(function (t) { var on = t === tab; t.setAttribute("aria-selected", String(on)); t.tabIndex = on ? 0 : -1; });
+    screen.setAttribute("aria-labelledby", tab.id);
+    if (focus) tab.focus();
+    current = tab.dataset.scene;
+    showCaption();
+    send({ lagonScene: current });
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener("click", function () { select(t, false); });
+    t.addEventListener("keydown", function (e) {
+      var n = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (n == null) return;
+      e.preventDefault();
+      select(tabs[(n + tabs.length) % tabs.length], true);
+    });
+  });
+
+  /* ---------- horloges (barre des tâches et répliques de l'île) ---------- */
+  function tick() {
+    var n = new Date(), hm = n.toLocaleTimeString(lang === "en" ? "en-GB" : "fr-FR", { hour: "2-digit", minute: "2-digit" });
+    $("#tbTime").textContent = hm;
+    $("#tbDate").textContent = n.toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR");
+    $$("[data-clock]").forEach(function (c) { c.textContent = hm; });
+  }
+  setInterval(tick, 20000);
+
+  /* ---------- personnalisation (aperçu seulement) ---------- */
+  var custom = $("#custom");
+  custom.addEventListener("change", function () {
+    var f = new FormData(custom);
+    $$(".p-island").forEach(function (p) {
+      if (!p.closest("#preview")) return;
+      p.style.setProperty("--isl", f.get("isl"));
+      p.style.setProperty("--clk", f.get("clk"));
+      p.style.setProperty("--clk-font", f.get("font") || "var(--win)");
+    });
+  });
+
+  /* ---------- version : lue sur GitHub, valeurs écrites dans la page en secours ---------- */
+  var REPO = "EvanM0810/Lagon---Dynamic-island-for-Windows", rel = null;
+  function formatRelease() {
+    var dd = $("[data-date]"), iso = (rel && rel.date) || dd.getAttribute("data-iso");
+    dd.textContent = new Date(iso + "T12:00:00").toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "short", year: "numeric" });
+    if (rel && rel.size) $("[data-size]").textContent = Math.round(rel.size / 1048576) + (lang === "en" ? " MB" : " Mo");
+  }
+  function applyRelease(r) {
+    if (!r || !/^v?\d+\.\d+\.\d+$/.test(r.tag || "")) return;
+    rel = r;
+    $$("[data-ver]").forEach(function (e) { e.textContent = r.tag.replace(/^v/, ""); });
+    formatRelease();
+  }
+  try { applyRelease(JSON.parse(sessionStorage.getItem("lagon-rel"))); } catch (e) {}
+  if (!rel && window.fetch) {
+    fetch("https://api.github.com/repos/" + REPO + "/releases/latest", { headers: { Accept: "application/vnd.github+json" } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) {
+        if (!d) return;
+        var exe = (d.assets || []).filter(function (a) { return a.name === "Lagon.exe"; })[0];
+        var r = { tag: d.tag_name, date: String(d.published_at || "").slice(0, 10), size: exe ? exe.size : 0 };
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(r.date)) r.date = null;
+        applyRelease(r);
+        try { sessionStorage.setItem("lagon-rel", JSON.stringify(r)); } catch (e) {}
+      }).catch(function () {});
+  }
+
+  /* ---------- copier ---------- */
+  $$("[data-copy]").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var text = document.getElementById(b.dataset.copy).textContent;
+      var done = function () { b.classList.add("done"); setTimeout(function () { b.classList.remove("done"); }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, function () {});
+    });
+  });
+
+  /* ---------- démarrage ---------- */
+  var saved = null; try { saved = localStorage.getItem("lagon-lang"); } catch (e) {}
+  setLang(saved === "fr" || saved === "en" ? saved : ((navigator.language || "fr").toLowerCase().indexOf("fr") === 0 ? "fr" : "en"));
+  tick();
+})();
 </script>
 </body>
 </html>

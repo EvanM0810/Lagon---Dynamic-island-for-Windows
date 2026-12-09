@@ -11,7 +11,7 @@ https://github.com/user-attachments/assets/539b8bbf-5c10-470e-85fd-9d759cafb408
 
 
 <p align="center">
-  <a href="https://evanm0810.com">Essayer la démo dans ton navigateur</a>
+  <a href="https://lagon.evanm0810.com">Essayer la démo dans ton navigateur</a>
 </p>
 
 ## Fonctions principales

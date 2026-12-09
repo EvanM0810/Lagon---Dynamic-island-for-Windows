@@ -57,7 +57,7 @@
   var clipSeq = 10;
   var clips = [
     { id: 1, kind: "text", text: "npm install --save lagon-ui", at: Date.now() - 90000, pinned: false },
-    { id: 2, kind: "text", text: "https://evanm0810.com", at: Date.now() - 600000, pinned: true },
+    { id: 2, kind: "text", text: "https://lagon.evanm0810.com", at: Date.now() - 600000, pinned: true },
     { id: 3, kind: "text", text: T("Rendez-vous jeudi 14 h, salle B", "Meeting Thursday 2 pm, room B"), at: Date.now() - 1500000, pinned: false },
     { id: 4, kind: "text", text: "git commit -m \"Ajoute la démo\"", at: Date.now() - 2400000, pinned: false }
   ];

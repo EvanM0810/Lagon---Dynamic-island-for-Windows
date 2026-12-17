@@ -2,6 +2,7 @@
 
 mod alerts;
 mod claude;
+mod assistant;
 mod sessions;
 mod grab;
 mod audio;
@@ -378,23 +379,28 @@ async fn spotify_reauth(app: AppHandle) -> Result<(), String> {
 }
 
 #[tauri::command]
-fn claude_send(app: AppHandle, prompt: String) -> Result<(), String> {
-    claude::send(&app, prompt)
+fn claude_send(app: AppHandle, prompt: String, provider: String) -> Result<(), String> {
+    if provider == "claude" { claude::send(&app, prompt) } else { assistant::send(&app, &provider, prompt) }
 }
 
 #[tauri::command]
-fn claude_stop() {
-    claude::stop();
+fn claude_stop(provider: String) {
+    if provider == "claude" { claude::stop(); } else { assistant::stop(&provider); }
 }
 
 #[tauri::command]
-fn claude_reset() {
-    claude::reset();
+fn claude_reset(provider: String) -> Result<(), String> {
+    if provider == "claude" { claude::reset(); Ok(()) } else { assistant::reset(&provider) }
 }
 
 #[tauri::command]
-async fn claude_status() -> serde_json::Value {
-    tauri::async_runtime::spawn_blocking(claude::status).await.unwrap_or(serde_json::Value::Null)
+fn assistant_decide(provider: String, id: String, allow: bool) -> Result<(), String> {
+    assistant::decide(&provider, id, allow)
+}
+
+#[tauri::command]
+async fn claude_status(provider: String) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || if provider == "claude" { claude::status() } else { assistant::status(&provider) }).await.unwrap_or(serde_json::Value::Null)
 }
 
 #[tauri::command]
@@ -403,8 +409,8 @@ async fn claude_usage() -> Option<serde_json::Value> {
 }
 
 #[tauri::command]
-fn claude_login() -> Result<(), String> {
-    claude::login()
+fn claude_login(provider: String) -> Result<(), String> {
+    if provider == "claude" { claude::login() } else { assistant::login(&provider) }
 }
 
 #[tauri::command]
@@ -1130,6 +1136,7 @@ fn main() {
             discord_state,
             discord_action,
             claude_send,
+            assistant_decide,
             grab_status,
             grab_install,
             grab_probe,

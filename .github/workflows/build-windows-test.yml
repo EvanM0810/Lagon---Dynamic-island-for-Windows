@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - "fix/notification-click"
+      - "feat/assistant-ia"
   workflow_dispatch:
 
 permissions:
@@ -44,6 +45,10 @@ jobs:
       - name: Test screenshot notification matching
         shell: pwsh
         run: cargo test --release --locked screenshot_notification_tests
+
+      - name: Test one-time assistant approvals
+        shell: pwsh
+        run: cargo test --release --locked assistant::tests
 
       - name: Prepare executable and checksum
         shell: pwsh

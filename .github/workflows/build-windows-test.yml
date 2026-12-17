@@ -1,0 +1,58 @@
+name: Build Lagon Windows (test)
+
+on:
+  push:
+    branches:
+      - "fix/notification-click"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lagon-windows-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Install Rust stable
+        shell: pwsh
+        run: |
+          rustup toolchain install stable --profile minimal
+          rustup default stable
+          rustc --version
+          cargo --version
+
+      - name: Test notification clicks
+        shell: pwsh
+        run: |
+          node --check ui/app.js
+          node --test tests/notification-click.test.cjs
+
+      - name: Build Windows executable
+        shell: pwsh
+        run: cargo build --release --locked
+
+      - name: Prepare executable and checksum
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force artifacts | Out-Null
+          Copy-Item target/release/dynamic-island.exe artifacts/Lagon.exe
+          $hash = (Get-FileHash artifacts/Lagon.exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  Lagon.exe" | Set-Content artifacts/Lagon.exe.sha256 -Encoding ascii
+
+      - name: Upload Windows test build
+        uses: actions/upload-artifact@v4
+        with:
+          name: Lagon-Windows-test
+          path: artifacts/
+          if-no-files-found: error
+          retention-days: 7

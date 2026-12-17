@@ -118,7 +118,7 @@ const S = {
   clipOpen: false,
   gr: { open: false, url: "", info: null, probing: false, err: null, kind: "video", fmt: 0, cut: false, a: "", b: "", cutErr: "", jobs: [], status: null, lastClip: null, used: new Set(), liking: new Set(), adding: new Set(), unfold: new Set() },
   bdls: [], // téléchargements du navigateur (S.dls = ceux-ci + ceux de l'île)
-  cl: { open: false, msgs: [], running: false, model: null, usage: null, rate: null, status: null, stick: false },
+  cl: { open: false, provider: "claude", msgs: [], running: false, model: null, usage: null, rate: null, status: null, stick: false, approvals: {}, statusAt: 0 },
   dls: [], // téléchargements en cours
   sessions: [], // sessions Claude Code suivies par les hooks
   lyrics: { key: null, lines: null }, // paroles synchronisées du morceau affiché
@@ -1260,7 +1260,27 @@ function renderToolButtons() {
    ============================================================ */
 const clQ = $("cl-q"), clLog = $("cl-log"), clSendBtn = $("cl-send");
 $("cl-logo").innerHTML = I.claude;
-let clRaf = 0, clStatusAt = 0;
+let clRaf = 0;
+const CL_PROVIDERS = { claude: "Claude Code", codex: "OpenAI Codex", gemini: "Gemini CLI", copilot: "GitHub Copilot" };
+const CL_COLORS = { claude: "#e8a184", codex: "#a7e8d4", gemini: "#90a8ff", copilot: "#d0b8ff" };
+const CL_GENERIC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 2.5 14.6 9.4 21.5 12 14.6 14.6 12 21.5 9.4 14.6 2.5 12 9.4 9.4Z"/></svg>';
+const clIcon = (p) => p === "claude" ? I.claude : CL_GENERIC;
+const clStates = { claude: S.cl };
+function clSelect(p) {
+  if (!Object.hasOwn(CL_PROVIDERS,p)) p = "claude";
+  if (S.cl.provider === p) return;
+  const open = S.cl.open;
+  S.cl.open = false;
+  S.cl = clStates[p] || (clStates[p] = {open:false, provider:p, msgs:[], running:false, model:null, usage:null, rate:null,status:null,stick:false, approvals:{},statusAt:0});
+  S.cl.open = open;
+  clQ.value = ""; clAutosize();
+  clRefresh(true); clRender();
+}
+function clApprovalHTML() {
+  return Object.values(S.cl.approvals).map((a) =>
+    '<div class="cl-approval"><b>Autorisation demandée</b><details open><summary>Voir la demande complète</summary><pre>' + esc(a.detail) + '</pre></details><div><button class="copy-btn" data-cl="allow" data-id="' + esc(a.id) + '">Autoriser une fois</button> <button class="copy-btn" data-cl="deny" data-id="' + esc(a.id) + '">Refuser</button></div></div>'
+  ).join("");
+}
 
 function clModelName(m) {
   const r = /^claude-([a-z]+)-(\d+)(?:-(\d{1,2}))?(?:-|$)/.exec(m || "");
@@ -1332,7 +1352,7 @@ function clMsgHTML(m, i) {
   if (!m.done && (!last || last.k !== "text" || !last.s.trim())) h += `<div class="cl-dots"><i></i><i></i><i></i></div>`;
   if (m.err) {
     h += m.login
-      ? `<div class="cl-err">Claude Code n'est pas connecté sur ce PC. <button class="copy-btn" data-cl="login">Se connecter</button></div>`
+      ? `<div class="cl-err">${esc(CL_PROVIDERS[S.cl.provider])} ne semble pas connecté. <button class="copy-btn" data-cl="login">Se connecter</button></div>`
       : `<div class="cl-err">${esc(m.err)}</div>`;
   }
   if (m.done) {
@@ -1347,7 +1367,9 @@ function clMsgHTML(m, i) {
 function clEmptyHTML() {
   const st = S.cl.status;
   if (!st) return `<div class="cl-empty"><div class="cl-dots" style="justify-content:center"><i></i><i></i><i></i></div></div>`;
-  if (st.installed === false) return `<div class="cl-empty"><b>Claude Code n'est pas installé</b><br>Installe la CLI <code>claude</code>, puis rouvre ce panneau.</div>`;
+  const name = CL_PROVIDERS[S.cl.provider];
+  if (st.installed === false) return `<div class="cl-empty"><b>${name} n'est pas installé</b><br>Installe la CLI <code>${S.cl.provider}</code>, puis rouvre ce panneau.<button class="copy-btn" data-cl="recheck">Vérifier</button></div>`;
+  if (st.auth_unknown) return `<div class="cl-empty"><b>${name}</b><br>La CLI est installée. Connecte-toi dans le terminal si nécessaire.<br><button class="copy-btn" data-cl="login">Ouvrir le terminal</button><br>Dossier de travail :<br><span class="cl-dir">${esc(st.dir || "")}</span></div>`;
   if (!st.logged_in) return `<div class="cl-empty"><b>Connecte Claude Code</b><br>Une console va s'ouvrir : connecte-toi dans le navigateur, puis reviens ici.
       <button class="open-btn" data-cl="login">Se connecter</button><button class="copy-btn" data-cl="recheck">C'est fait</button></div>`;
   return `<div class="cl-empty">Pose une question ou demande une tâche.<br>Les actions qui demandent une autorisation sont bloquées ici. Dossier de travail :<br><span class="cl-dir">${esc(st.dir || "")}</span></div>`;
@@ -1356,12 +1378,19 @@ function clEmptyHTML() {
 function clRenderNow() {
   clRaf = 0;
   document.querySelector('[data-tool="claude"]').classList.toggle("cl-busy", S.cl.running);
+  const btn = document.querySelector('[data-tool="claude"]');
+  btn.title = CL_PROVIDERS[S.cl.provider];
+  setHTML(btn, clIcon(S.cl.provider), "assistant-" + S.cl.provider);
+  $("cl-logo").innerHTML = clIcon(S.cl.provider);
+  $("cl-logo").style.color = CL_COLORS[S.cl.provider];
+  $("cl-name").textContent = CL_PROVIDERS[S.cl.provider];
+  clQ.placeholder = "Demande à " + CL_PROVIDERS[S.cl.provider] + "…";
   if (!(S.hover && S.cl.open)) return;
   $("cl-model").textContent = clModelName(S.cl.model || (S.cl.status && S.cl.status.model));
   const qh = clQuotaHTML();
   setHTML($("cl-quota"), qh, qh);
   const atBottom = clLog.scrollHeight - clLog.scrollTop - clLog.clientHeight < 48;
-  const html = S.cl.msgs.length ? S.cl.msgs.map(clMsgHTML).join("") : clEmptyHTML();
+  const html = (S.cl.msgs.length ? S.cl.msgs.map(clMsgHTML).join("") : clEmptyHTML()) + clApprovalHTML();
   if (clLog._h !== html) {
     clLog._h = html;
     clLog.innerHTML = html;
@@ -1371,17 +1400,18 @@ function clRenderNow() {
   clSendBtn.innerHTML = S.cl.running ? I.stop : I.send;
   clSendBtn.classList.toggle("stop", S.cl.running);
   clSendBtn.title = S.cl.running ? "Arrêter" : "Envoyer (Entrée)";
-  clSendBtn.disabled = !S.cl.running && !(S.cl.status && S.cl.status.logged_in);
+  clSendBtn.disabled = !S.cl.running && !(S.cl.status && (S.cl.status.logged_in || S.cl.status.auth_unknown));
 }
 function clRender() {
   if (!clRaf) clRaf = setTimeout(clRenderNow, 30);
 }
 
 function clRefresh(force) {
-  if (!force && Date.now() - clStatusAt < 20000) return;
-  clStatusAt = Date.now();
-  invoke("claude_status").then((st) => { S.cl.status = st; clRender(); }).catch(() => {});
-  invoke("claude_usage").then((u) => { if (u) { S.cl.usage = u; clRender(); } }).catch(() => {});
+  const cl = S.cl;
+  if (!force && Date.now() - cl.statusAt < 20000) return;
+  cl.statusAt = Date.now();
+  invoke("claude_status", {provider:cl.provider}).then((st) => { cl.status = st; clRender(); }).catch(() => {});
+  if (cl.provider === "claude") invoke("claude_usage").then((u) => { if (u) { cl.usage = u; clRender(); } }).catch(() => {});
 }
 
 function clAutosize() {
@@ -1391,35 +1421,50 @@ function clAutosize() {
 
 function clSend() {
   const text = clQ.value.trim();
-  if (!text || S.cl.running) return;
+  if (!text || S.cl.running || !(S.cl.status && (S.cl.status.logged_in || S.cl.status.auth_unknown))) return;
+  const cl = S.cl;
   S.cl.msgs.push({ u: text }, { a: true, parts: [], done: false });
   S.cl.running = true;
   S.cl.stick = true;
   clQ.value = "";
   clAutosize();
-  invoke("claude_send", { prompt: text }).catch((e) => {
-    const m = clLast();
-    if (m) { m.done = true; m.err = String(e); }
-    S.cl.running = false;
+  invoke("claude_send", { prompt: text, provider: cl.provider }).catch((e) => {
+    const m = cl.msgs[cl.msgs.length - 1];
+    if (m && m.a) { m.done = true; m.err = String(e); }
+    cl.running = false;
     clRender();
   });
   clRender();
 }
 
-function clNotify(m) {
-  if (S.hover && S.cl.open) return;
+function clNotify(m, provider) {
+  if (S.hover && S.cl.open && S.cl.provider === provider) return;
+  const name = CL_PROVIDERS[provider];
   const body = m.err ? m.err : clText(m).replace(/\s+/g, " ").slice(0, 110) || "Tâche terminée";
   pushTransient("alert", {
-    app: "Claude", title: m.err ? "Claude : problème" : "Claude a répondu", body,
-    svg: `<div style="width:26px;color:#e8a184">${I.claude}</div>`,
-    onClick: () => { S.cl.open = true; S.clipOpen = S.mixerOpen = S.notifOpen = S.picking = false; render(); },
+    app: name, title: m.err ? name + " : problème" : name + " a répondu", body,
+    svg: `<div style="width:26px;color:${CL_COLORS[provider]}">${clIcon(provider)}</div>`,
+    onClick: () => { clSelect(provider); S.cl.open = true; S.clipOpen = S.mixerOpen = S.notifOpen = S.picking = false; render(); },
   }, 7000);
 }
 
 listen("claude", (e) => {
   const ev = e.payload || {};
-  const m = clLast();
-  if (ev.t === "init") { if (ev.model) S.cl.model = ev.model; }
+  const provider = ev.provider || "claude";
+  const cl = clStates[provider];
+  if (!cl) return;
+  const m = cl.msgs[cl.msgs.length - 1];
+  if (ev.t === "approval") {
+    cl.approvals[ev.id] = ev;
+    cl.stick = true;
+    if (!S.hover || !S.cl.open || S.cl.provider !== provider) {
+      pushTransient("alert", {app:CL_PROVIDERS[provider], title:"Autorisation demandée",body:"Ouvre l'assistant pour vérifier la demande.",onClick:()=>{clSelect(provider); S.cl.open=true; render();}}, 10000);
+    }
+    clRender();
+    return;
+  }
+  if (ev.t === "approval_closed") { delete cl.approvals[ev.id]; clRender(); return; }
+  if (ev.t === "init") { if (ev.model) cl.model = ev.model; }
   else if (ev.t === "block") { if (m) m.parts.push({ k: "text", s: "" }); }
   else if (ev.t === "text") {
     if (m) {
@@ -1429,18 +1474,19 @@ listen("claude", (e) => {
     }
   }
   else if (ev.t === "tool") { if (m) m.parts.push({ k: "tool", name: ev.name, detail: ev.detail }); }
-  else if (ev.t === "rate") { S.cl.rate = ev.info; }
-  else if (ev.t === "usage") { S.cl.usage = ev.usage; }
-  else if (ev.t === "login") { if (m) m.login = true; if (S.cl.status) S.cl.status.logged_in = false; }
+  else if (ev.t === "rate") { cl.rate = ev.info; }
+  else if (ev.t === "usage") { cl.usage = ev.usage; }
+  else if (ev.t === "login") { if (m) m.login = true; if (cl.status) cl.status.logged_in = false; }
   else if (ev.t === "done") {
-    S.cl.running = false;
+    cl.running = false;
+    cl.approvals = {};
     if (m && !m.done) {
       m.done = true;
       m.ms = ev.ms;
       m.stopped = !!ev.stopped;
       if (ev.login) m.login = true;
       if (ev.error && !ev.stopped) m.err = ev.error;
-      clNotify(m);
+      clNotify(m, provider);
     }
   }
   clRender();
@@ -2156,21 +2202,27 @@ $("x-claude").addEventListener("click", (e) => {
   const t = e.target.closest("button");
   if (!t) return;
   if (t === clSendBtn) {
-    if (S.cl.running) invoke("claude_stop").catch(() => {});
+    if (S.cl.running) invoke("claude_stop", {provider:S.cl.provider}).catch(() => {});
     else clSend();
   } else if (t.id === "cl-new") {
-    if (S.cl.running) invoke("claude_stop").catch(() => {});
-    invoke("claude_reset").catch(() => {});
-    S.cl.msgs = [];
-    S.cl.running = false;
-    clRender();
-    grabKeyboard(clQ);
+    if (S.cl.running) return;
+    const cl = S.cl;
+    invoke("claude_reset", {provider:cl.provider}).then(() => {
+      cl.msgs = []; cl.approvals = {}; cl.model = null;
+      clRender(); grabKeyboard(clQ);
+    }).catch((err) => pushTransient("alert",{app:CL_PROVIDERS[cl.provider],title:"Nouvelle session",body:String(err)},4000));
   } else if (t.dataset.cl === "login") {
-    invoke("claude_login").catch((err) => pushTransient("alert", { app: "Claude", title: "Connexion", body: String(err) }, 4000));
+    invoke("claude_login", {provider:S.cl.provider}).catch((err) => pushTransient("alert", { app: CL_PROVIDERS[S.cl.provider], title: "Connexion", body: String(err) }, 4000));
   } else if (t.dataset.cl === "recheck") {
     S.cl.status = null;
     clRender();
     clRefresh(true);
+  } else if (t.dataset.cl === "allow" || t.dataset.cl === "deny") {
+    const cl = S.cl;
+    const id = t.dataset.id;
+    if (!cl.approvals[id]) return;
+    t.disabled = true;
+    invoke("assistant_decide", {provider:cl.provider,id,allow:t.dataset.cl === "allow"}).catch((err) => { t.disabled = false; pushTransient("alert",{app:CL_PROVIDERS[cl.provider],title:"Autorisation",body:String(err)},4000); });
   } else if (t.dataset.cl === "copy") {
     const m = S.cl.msgs[+t.dataset.i];
     if (m) invoke("copy_text", { text: clText(m) }).then(() => { t.textContent = "Copié"; t.classList.add("ok"); }).catch(() => {});
@@ -3470,6 +3522,8 @@ listen("gmail-status", (e) => {
 });
 
 listen("settings-changed", loadUiConfig);
+listen("assistant-provider-changed", (e) => clSelect(e.payload));
+clSelect(localStorage.getItem("lagon-assistant-provider") || "claude");
 
 async function loadUiConfig() {
   try {

@@ -595,6 +595,11 @@ fn media_art(id: String) -> Option<serde_json::Value> {
 }
 
 #[tauri::command]
+async fn open_notification(id: u64) -> Result<(), String> {
+    tauri::async_runtime::spawn_blocking(move || notifications::open(id)).await.map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 fn clear_notifications(ids: Vec<u32>) {
     notifications::remove(&ids);
 }
@@ -1166,6 +1171,7 @@ fn main() {
             island_focus,
             clip_pin,
             media_art,
+            open_notification,
             clear_notifications,
             game_state,
             lol_state,

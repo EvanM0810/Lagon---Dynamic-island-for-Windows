@@ -3292,7 +3292,9 @@ invoke("music_volume", { volume: null }).then((v) => { if (typeof v === "number"
 listen("notification", async (e) => {
   const n = e.payload;
   const color = n.icon ? await appColor(n.app, n.icon) : null;
-  const data = { app: n.app, title: n.title, body: n.body, icon: n.icon, phone: n.phone, color, wid: n.id };
+  const data = { app: n.app, title: n.title, body: n.body, icon: n.icon, phone: n.phone, color, wid: n.id,
+    onClick: n.open_id != null ? () => invoke("open_notification", { id: n.open_id }).catch((err) =>
+      pushTransient("alert", { app: n.app, title: "Ouverture impossible", body: String(err), icon: n.icon }, 5000)) : undefined };
   addNotif(data);
   pushTransient("alert", data, 5500);
 });
@@ -3300,10 +3302,11 @@ listen("notification", async (e) => {
 listen("mail", (e) => {
   const m = e.payload;
   const data = { app: "Gmail", sub: m.account, title: m.from, body: m.subject || m.snippet, svg: I.gmail, color: [4, 80] };
-  addNotif(data);
-  // un clic sur l'alerte ouvre la boîte de réception du bon compte dans le navigateur
+  // un clic ouvre la boîte de réception du bon compte dans le navigateur
   const inbox = `https://mail.google.com/mail/?authuser=${encodeURIComponent(m.account || "0")}#inbox`;
-  pushTransient("alert", { ...data, onClick: () => invoke("open_url", { url: inbox }).catch(() => {}) }, 6000);
+  data.onClick = () => invoke("open_url", { url: inbox }).catch(() => {});
+  addNotif(data);
+  pushTransient("alert", data, 6000);
 });
 
 /* ============================================================
@@ -3312,7 +3315,7 @@ listen("mail", (e) => {
 const NOTIF_MAX = 60;
 let notifSeq = 0;
 function addNotif(d) {
-  S.notifs.unshift({ uid: ++notifSeq, at: Date.now(), ...d, onClick: undefined });
+  S.notifs.unshift({ uid: ++notifSeq, at: Date.now(), ...d });
   if (S.notifs.length > NOTIF_MAX) S.notifs.length = NOTIF_MAX;
   S.unread++;
   if (S.view === "expanded") render();
@@ -3378,7 +3381,7 @@ function renderNotifs() {
           <span class="nc-time">${ago(g.items[0].at)}</span>
           <button class="nc-x" data-nclear="${esc(g.key)}" title="Effacer">${I.close}</button>
         </div>
-        ${items.map((n) => `<div class="nc-item" data-nitem="${n.uid}">
+        ${items.map((n) => `<div class="nc-item"${n.onClick ? ` data-nitem="${n.uid}"` : ""}>
           <div class="nc-t">${esc(n.title)}${n.sub ? ` <small>${esc(n.sub)}</small>` : ""}</div>
           <div class="nc-b">${esc(n.body || "")}</div>
           <button class="nc-ix" data-nrm="${n.uid}" title="Effacer">${I.close}</button>
@@ -3388,12 +3391,17 @@ function renderNotifs() {
     }).join("") : `<div class="nc-empty">${I.bell}<span>Aucune notification</span></div>`}`, key);
 }
 $("x-notifs").addEventListener("click", (e) => {
-  const t = e.target.closest("[data-nclear], [data-nrm], [data-nmore]");
+  const t = e.target.closest("[data-nclear], [data-nrm], [data-nmore], [data-nitem]");
   if (!t) return;
   e.stopPropagation();
   if (t.dataset.nclear === "all") return clearNotifs(() => true);
   if (t.dataset.nclear) return clearNotifs((n) => (n.phone ? "p:" : "") + n.app === t.dataset.nclear);
   if (t.dataset.nrm) return clearNotifs((n) => n.uid === +t.dataset.nrm);
+  if (t.dataset.nitem) {
+    const n = S.notifs.find((item) => item.uid === +t.dataset.nitem);
+    if (n?.onClick) n.onClick();
+    return;
+  }
   if (t.dataset.nmore) {
     const k = t.dataset.nmore;
     S.notifExpanded.has(k) ? S.notifExpanded.delete(k) : S.notifExpanded.add(k);

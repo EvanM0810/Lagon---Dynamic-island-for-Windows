@@ -4,7 +4,10 @@
 
 use crate::{alerts, config, otp};
 use serde::Serialize;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::atomic::{AtomicU64, Ordering};
+use once_cell::sync::Lazy;
+use parking_lot::Mutex;
 use std::time::Duration;
 use tauri::{AppHandle, Emitter};
 use windows::Foundation::Size;
@@ -14,12 +17,48 @@ use windows::UI::Notifications::{KnownNotificationBindings, NotificationKinds, U
 #[derive(Serialize, Clone)]
 pub struct NotifEvent {
     pub id: u32,
+    // Identifiant local unique : Windows peut réutiliser un ID de notification.
+    pub open_id: Option<u64>,
+    #[serde(skip)]
+    aumid: String,
+    #[serde(skip)]
+    source_app: String,
     pub app: String,
     pub title: String,
     pub body: String,
     pub icon: Option<String>,
     /// true si la notif vient de l'iPhone (Lien avec le téléphone)
     pub phone: bool,
+}
+
+// Seuls les expéditeurs observés par Windows peuvent être ouverts depuis le WebView.
+// Le cache survit à la disparition du toast natif et reste borné.
+const OPEN_TARGET_LIMIT: usize = 256;
+static NEXT_OPEN_ID: AtomicU64 = AtomicU64::new(1);
+static OPEN_TARGETS: Lazy<Mutex<VecDeque<(u64, String, String)>>> =
+    Lazy::new(|| Mutex::new(VecDeque::new()));
+
+fn remember_target(aumid: &str, app: &str) -> Option<u64> {
+    if aumid.is_empty() {
+        return None;
+    }
+    let id = NEXT_OPEN_ID.fetch_add(1, Ordering::Relaxed);
+    let mut targets = OPEN_TARGETS.lock();
+    targets.push_back((id, aumid.to_owned(), app.to_owned()));
+    while targets.len() > OPEN_TARGET_LIMIT {
+        targets.pop_front();
+    }
+    Some(id)
+}
+
+pub fn open(id: u64) -> Result<(), String> {
+    let (aumid, app) = OPEN_TARGETS
+        .lock()
+        .iter()
+        .find(|(key, _, _)| *key == id)
+        .map(|(_, aumid, app)| (aumid.clone(), app.clone()))
+        .ok_or_else(|| "Cette notification n'est plus disponible.".to_string())?;
+    crate::focus::open_notification_app(&aumid, &app)
 }
 
 pub fn start(app: AppHandle) {
@@ -147,7 +186,7 @@ fn read(n: &UserNotification, icons: &mut HashMap<String, Option<String>>) -> Op
             }
         };
         crate::iphone::phone_notif_seen();
-        return Some(NotifEvent { id, app: src_app, title, body, icon, phone: true });
+        return Some(NotifEvent { id, open_id: None, aumid, source_app: app, app: src_app, title, body, icon, phone: true });
     }
 
     let mut texts: Vec<String> = raw.into_iter().filter(|t| !t.is_empty()).collect();
@@ -167,7 +206,7 @@ fn read(n: &UserNotification, icons: &mut HashMap<String, Option<String>>) -> Op
         })
         .clone();
 
-    Some(NotifEvent { id, app, title, body, icon, phone: false })
+    Some(NotifEvent { id, open_id: None, aumid, source_app: app.clone(), app, title, body, icon, phone: false })
 }
 
 /// Icône d'une appli de l'iPhone : Lien avec le téléphone garde les icônes des applis qui ont notifié
@@ -348,7 +387,7 @@ pub fn remove(ids: &[u32]) {
     }
 }
 
-fn dispatch(app: &AppHandle, ev: NotifEvent) {
+fn dispatch(app: &AppHandle, mut ev: NotifEvent) {
     let cfg = config::get();
     let app_l = ev.app.to_lowercase();
     if cfg.notif_blocklist.iter().any(|b| !b.trim().is_empty() && app_l.contains(&b.trim().to_lowercase())) {
@@ -364,6 +403,7 @@ fn dispatch(app: &AppHandle, ev: NotifEvent) {
     if !cfg.show_pc_notifications && !ev.phone {
         return;
     }
+    ev.open_id = remember_target(&ev.aumid, &ev.source_app);
     let _ = app.emit("notification", ev);
 }
 

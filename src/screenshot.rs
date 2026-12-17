@@ -5,7 +5,7 @@ use base64::{engine::general_purpose::STANDARD as B64, Engine};
 use image::ImageEncoder;
 use serde::Serialize;
 use std::path::PathBuf;
-use std::time::Duration;
+use std::time::{Duration, SystemTime};
 use tauri::{AppHandle, Emitter, Manager};
 use windows::Win32::Graphics::Gdi::*;
 use windows::Win32::UI::WindowsAndMessaging::{GetSystemMetrics, SM_CXSCREEN, SM_CYSCREEN};
@@ -107,6 +107,123 @@ fn newest_since(t: std::time::SystemTime) -> Option<PathBuf> {
         })
         .max_by_key(|(m, _)| *m)
         .map(|(_, p)| p)
+}
+
+// L'identité Windows, pas le titre ou le texte localisé du toast, décide du traitement.
+pub fn is_snipping_tool(aumid: &str) -> bool {
+    let aumid = aumid.to_ascii_lowercase();
+    aumid.starts_with("microsoft.screensketch_8wekyb3d8bbwe!")
+        || aumid == "microsoft.windows.snippingtool"
+}
+
+/// Les horodatages WinRT sont des intervalles de 100 ns depuis le 1er janvier 1601.
+pub fn notification_time(ticks: i64) -> Option<SystemTime> {
+    const UNIX_EPOCH_TICKS: i64 = 116_444_736_000_000_000;
+    let ticks = u64::try_from(ticks.checked_sub(UNIX_EPOCH_TICKS)?).ok()?;
+    SystemTime::UNIX_EPOCH.checked_add(Duration::new(ticks / 10_000_000, ((ticks % 10_000_000) * 100) as u32))
+}
+
+fn native_capture_name(path: &std::path::Path) -> bool {
+    if !path.extension().and_then(|e| e.to_str()).is_some_and(|e| e.eq_ignore_ascii_case("png")) {
+        return false;
+    }
+    let Some(stem) = path.file_stem().and_then(|s| s.to_str()) else { return false };
+    let stem = stem.to_lowercase().replace('’', "'");
+    // Les captures automatiques utilisent un nom horodaté. Ne jamais choisir un PNG arbitraire.
+    ["screenshot", "capture d'écran"].iter().any(|prefix| {
+        stem.strip_prefix(*prefix).is_some_and(|rest| {
+            let rest = rest.trim_start_matches([' ', '_', '-']);
+            rest.as_bytes().get(..4).is_some_and(|year| year.iter().all(u8::is_ascii_digit))
+        })
+    })
+}
+
+fn near_notification(file_time: SystemTime, notification: SystemTime) -> bool {
+    // L'enregistrement peut précéder légèrement la création du toast, ou suivre celui-ci.
+    match notification.duration_since(file_time) {
+        Ok(before) => before <= Duration::from_secs(5),
+        Err(after) => after.duration() <= Duration::from_secs(3),
+    }
+}
+
+fn unique_capture(mut candidates: impl Iterator<Item = PathBuf>) -> Result<Option<PathBuf>, String> {
+    let first = candidates.next();
+    if candidates.next().is_some() {
+        return Err("Plusieurs captures correspondent à cette notification : ouverture annulée.".into());
+    }
+    Ok(first)
+}
+
+fn find_native_capture(at: SystemTime) -> Result<Option<PathBuf>, String> {
+    let entries = std::fs::read_dir(shots_dir()).map_err(|e| format!("Dossier des captures inaccessible : {e}"))?;
+    unique_capture(entries.filter_map(|entry| {
+        let entry = entry.ok()?;
+        // Pas de lien symbolique ni de fichier en dehors du dossier de captures Windows.
+        if !entry.file_type().ok()?.is_file() {
+            return None;
+        }
+        let path = entry.path();
+        if !native_capture_name(&path) {
+            return None;
+        }
+        let meta = entry.metadata().ok()?;
+        if meta.len() == 0 || !near_notification(meta.created().ok()?, at) || !near_notification(meta.modified().ok()?, at) {
+            return None;
+        }
+        Some(path)
+    }))
+}
+
+/// Ouvre dans Paint le PNG enregistré automatiquement par l'Outil Capture d'écran.
+/// Recherche par l'heure du toast, jamais par la dernière image du presse-papiers.
+/// Si le fichier est absent ou ambigu, on prévient l'utilisateur au lieu d'ouvrir une autre image.
+pub fn open_native_notification_in_paint(at: SystemTime) -> Result<(), String> {
+    for attempt in 0..4 {
+        if let Some(path) = find_native_capture(at)? {
+            return open_in_paint(path.to_str().ok_or("Chemin de capture invalide")?);
+        }
+        if attempt < 3 {
+            std::thread::sleep(Duration::from_millis(250));
+        }
+    }
+    Err("Capture introuvable. Vérifie que l'Outil Capture d'écran enregistre automatiquement les captures dans le dossier Captures d'écran de Windows.".into())
+}
+
+#[cfg(test)]
+mod screenshot_notification_tests {
+    use super::*;
+
+    #[test]
+    fn converts_windows_timestamp() {
+        let epoch = 116_444_736_000_000_000;
+        assert_eq!(notification_time(epoch), Some(SystemTime::UNIX_EPOCH));
+        assert_eq!(notification_time(epoch + 10_000_001), Some(SystemTime::UNIX_EPOCH + Duration::new(1, 100)));
+        assert_eq!(notification_time(0), None);
+    }
+
+    #[test]
+    fn recognizes_native_capture_identity_and_names() {
+        assert!(is_snipping_tool("Microsoft.ScreenSketch_8wekyb3d8bbwe!App"));
+        assert!(!is_snipping_tool("Microsoft.YourPhone_8wekyb3d8bbwe!App"));
+        assert!(native_capture_name(std::path::Path::new("Screenshot 2026-12-17 140000.png")));
+        assert!(native_capture_name(std::path::Path::new("Capture d’écran 2026-12-17 140000.PNG")));
+        assert!(!native_capture_name(std::path::Path::new("Capture 2026-12-17 140000.png")));
+        assert!(!native_capture_name(std::path::Path::new("Screenshot test.png")));
+        assert!(!native_capture_name(std::path::Path::new("Screenshot 2026-12-17 140000.exe")));
+    }
+
+    #[test]
+    fn rejects_stale_and_ambiguous_captures() {
+        let at = SystemTime::UNIX_EPOCH + Duration::from_secs(60);
+        assert!(near_notification(at - Duration::from_secs(5), at));
+        assert!(near_notification(at + Duration::from_secs(3), at));
+        assert!(!near_notification(at - Duration::from_secs(6), at));
+        assert!(!near_notification(at + Duration::from_secs(4), at));
+        assert!(unique_capture(std::iter::empty()).unwrap().is_none());
+        let path = PathBuf::from("Screenshot 2026-12-17 140000.png");
+        assert_eq!(unique_capture(std::iter::once(path.clone())).unwrap(), Some(path.clone()));
+        assert!(unique_capture([path, PathBuf::from("Screenshot 2026-12-17 140001.png")].into_iter()).is_err());
+    }
 }
 
 /// Ouvre une capture dans Paint.

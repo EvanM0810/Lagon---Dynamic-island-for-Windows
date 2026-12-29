@@ -1161,6 +1161,7 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 .nc-x svg, .nc-ix svg { width: 11px; height: 11px; }
 .nc-x:hover { background: rgba(255, 69, 58, 0.35); color: #fff; }
 .nc-item { position: relative; padding: 5px 26px 5px 27px; border-radius: 10px; }
+.nc-item[data-nitem] { cursor: pointer; }
 .nc-item + .nc-item { border-top: 1px solid rgba(255, 255, 255, 0.06); }
 .nc-t { font-size: 13px; font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .nc-t small { font-weight: 500; color: var(--fg3); font-size: 11px; }
@@ -1838,3 +1839,9 @@ html[lang="en"] .mx-row.def .mx-name::after { content: "default"; }
 
 /* boutons de lancement rapide */
 .tool .ln { width: 21px; height: 21px; border-radius: 7px; display: grid; place-items: center; font-size: 12px; font-weight: 700; color: #fff; text-transform: uppercase; }
+
+/* Assistant permissions: full detail can be reviewed before a one-time decision. */
+.cl-approval { margin:8px 0; padding:10px; border:1px solid #d5a56c; border-radius:10px; color:inherit; }
+.cl-approval details { margin:6px 0; }
+.cl-approval pre { white-space:pre-wrap; overflow-wrap:anywhere; max-height:190px; overflow:auto; user-select:text; font-size:11px; }
+.cl-approval button { margin:4px 0; }
